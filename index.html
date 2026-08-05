@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人作品集 - Web 开发 | 小程序开发</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --bg2: #1e293b;
+            --card: #1e293b;
+            --text: #e2e8f0;
+            --text2: #94a3b8;
+            --accent: #38bdf8;
+            --accent2: #818cf8;
+            --border: #334155;
+            --radius: 12px;
+            --shadow: 0 4px 24px rgba(0,0,0,0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* === NAV === */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            padding: 0 24px;
+        }
+        nav .inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+        }
+        nav .logo {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        nav .links { display: flex; gap: 32px; list-style: none; }
+        nav .links a {
+            color: var(--text2);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+        nav .links a:hover { color: var(--text); }
+
+        /* === SECTIONS === */
+        section { max-width: 1100px; margin: 0 auto; padding: 100px 24px; }
+
+        /* === HERO === */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 64px;
+        }
+        .hero .badge {
+            display: inline-block;
+            padding: 6px 16px;
+            border: 1px solid var(--accent);
+            border-radius: 999px;
+            color: var(--accent);
+            font-size: 0.85rem;
+            margin-bottom: 24px;
+        }
+        .hero h1 {
+            font-size: clamp(2.5rem, 5vw, 3.8rem);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 20px;
+        }
+        .hero h1 span {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero .sub {
+            font-size: 1.2rem;
+            color: var(--text2);
+            max-width: 560px;
+            margin-bottom: 36px;
+        }
+        .hero .btns { display: flex; gap: 16px; flex-wrap: wrap; }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 28px;
+            border-radius: 999px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.25s;
+            border: none;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            color: #0f172a;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(56,189,248,0.3); }
+        .btn-outline {
+            border: 1px solid var(--border);
+            color: var(--text);
+            background: transparent;
+        }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* === SECTION HEADER === */
+        .sec-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .sec-sub {
+            color: var(--text2);
+            margin-bottom: 48px;
+            font-size: 1rem;
+        }
+
+        /* === SKILLS === */
+        .skill-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+        }
+        .skill-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            transition: border-color 0.25s, transform 0.25s;
+        }
+        .skill-card:hover { border-color: var(--accent); transform: translateY(-4px); }
+        .skill-card .icon { font-size: 2rem; margin-bottom: 16px; }
+        .skill-card h3 { font-size: 1.1rem; margin-bottom: 8px; }
+        .skill-card p { color: var(--text2); font-size: 0.9rem; }
+
+        /* === PROJECTS === */
+        .project-list { display: flex; flex-direction: column; gap: 24px; }
+        .project-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 24px;
+            transition: border-color 0.25s;
+        }
+        .project-card:hover { border-color: var(--accent); }
+        .project-card h3 { font-size: 1.2rem; margin-bottom: 8px; }
+        .project-card .desc { color: var(--text2); font-size: 0.92rem; margin-bottom: 12px; }
+        .project-card .tags { display: flex; gap: 8px; flex-wrap: wrap; }
+        .tag {
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            background: rgba(56,189,248,0.1);
+            color: var(--accent);
+        }
+        .project-card .links { margin-top: 16px; display: flex; gap: 16px; }
+        .project-card .links a { color: var(--accent); text-decoration: none; font-size: 0.9rem; }
+        .project-card .links a:hover { text-decoration: underline; }
+
+        /* === ABOUT === */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+        .about-text { color: var(--text2); font-size: 1rem; }
+        .about-text strong { color: var(--text); }
+        .info-list { list-style: none; }
+        .info-list li {
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+        .info-list .label { color: var(--text2); font-size: 0.85rem; min-width: 80px; }
+
+        /* === CONTACT === */
+        .contact-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 48px;
+            text-align: center;
+        }
+        .contact-card h2 { margin-bottom: 12px; }
+        .contact-card p { color: var(--text2); margin-bottom: 28px; }
+        .contact-ways { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+        .contact-item {
+            padding: 16px 28px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            text-decoration: none;
+            color: var(--text);
+            transition: border-color 0.25s;
+        }
+        .contact-item:hover { border-color: var(--accent); }
+        .contact-item .label { display: block; font-size: 0.78rem; color: var(--text2); margin-bottom: 4px; }
+        .contact-item .val { font-weight: 600; }
+
+        /* === FOOTER === */
+        footer {
+            text-align: center;
+            padding: 32px 24px;
+            color: var(--text2);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+        }
+
+        /* === MOBILE === */
+        @media (max-width: 768px) {
+            nav .links { gap: 16px; }
+            nav .links a { font-size: 0.8rem; }
+            .hero { min-height: auto; padding-top: 100px; padding-bottom: 80px; }
+            .about-grid { grid-template-columns: 1fr; }
+            .project-card { grid-template-columns: 1fr; }
+            section { padding: 64px 20px; }
+        }
+
+        /* === ANIMATIONS === */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(24px);
+            animation: fadeUp 0.6s ease forwards;
+        }
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+    </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+    <div class="inner">
+        <div class="logo">Mikey</div>
+        <ul class="links">
+            <li><a href="#about">关于我</a></li>
+            <li><a href="#skills">技能</a></li>
+            <li><a href="#projects">项目</a></li>
+            <li><a href="#contact">联系</a></li>
+        </ul>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+    <div>
+        <div class="badge fade-in" style="animation-delay:0s">🟢 可接单 · Web 开发 / 小程序</div>
+        <h1 class="fade-in delay-1">
+            你好，我是<br><span>前端开发工程师</span>
+        </h1>
+        <p class="sub fade-in delay-2">
+            计算机相关专业本科毕业，专注网页制作、小程序开发、自动化脚本。<br>
+            承接各类 Web 项目，价格实惠，交付靠谱。
+        </p>
+        <div class="btns fade-in delay-3">
+            <a href="#contact" class="btn btn-primary">📬 联系我接单</a>
+            <a href="#projects" class="btn btn-outline">查看作品 →</a>
+        </div>
+    </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+    <h2 class="sec-title">技能</h2>
+    <p class="sec-sub">我能帮你做什么</p>
+    <div class="skill-grid">
+        <div class="skill-card">
+            <div class="icon">🌐</div>
+            <h3>网页制作</h3>
+            <p>企业官网、Landing Page、个人博客、活动专题页，响应式适配手机/平板/PC</p>
+        </div>
+        <div class="skill-card">
+            <div class="icon">📱</div>
+            <h3>小程序开发</h3>
+            <p>微信小程序、H5 页面，商城/预约/展示类小程序均可接</p>
+        </div>
+        <div class="skill-card">
+            <div class="icon">⚙️</div>
+            <h3>自动化脚本</h3>
+            <p>Python 爬虫、数据处理、Excel 批量操作、文件整理等效率工具</p>
+        </div>
+        <div class="skill-card">
+            <div class="icon">🛠️</div>
+            <h3>Bug 修复 & 功能迭代</h3>
+            <p>接手已有项目的修改需求，修 bug、加功能、改样式、迁移框架</p>
+        </div>
+        <div class="skill-card">
+            <div class="icon">🎨</div>
+            <h3>HTML/CSS 切图</h3>
+            <p>设计稿 1:1 还原为网页，像素级精准，支持 Figma / Sketch / PSD</p>
+        </div>
+        <div class="skill-card">
+            <div class="icon">🗄️</div>
+            <h3>前后端对接</h3>
+            <p>RESTful API 对接、数据库 CRUD、后台管理系统搭建</p>
+        </div>
+    </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+    <h2 class="sec-title">项目作品</h2>
+    <p class="sec-sub">实际交付项目展示</p>
+    <div class="project-list">
+
+        <div class="project-card">
+            <div>
+                <h3>🏥 智慧医疗数据可视化大屏</h3>
+                <p class="desc">
+                    毕业设计项目，基于 ECharts 的医疗数据可视化看板。展示医院科室运营数据、
+                    患者流量统计、药品库存监控等指标，支持实时数据刷新与多维度筛选。
+                </p>
+                <div class="tags">
+                    <span class="tag">HTML/CSS</span>
+                    <span class="tag">JavaScript</span>
+                    <span class="tag">ECharts</span>
+                    <span class="tag">数据可视化</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="project-card">
+            <div>
+                <h3>📋 患者预约管理系统</h3>
+                <p class="desc">
+                    课程设计项目，基于 Web 的预约挂号管理系统。包含患者信息录入、科室选择、
+                    预约时间管理、排队叫号等功能模块，界面简洁实用。
+                </p>
+                <div class="tags">
+                    <span class="tag">HTML/CSS</span>
+                    <span class="tag">JavaScript</span>
+                    <span class="tag">LocalStorage</span>
+                    <span class="tag">CRUD</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="project-card">
+            <div>
+                <h3>🛒 企业产品展示站</h3>
+                <p class="desc">
+                    为某医疗器械公司搭建的产品展示官网。多页面结构，包含产品目录、
+                    产品详情、公司简介、在线咨询入口，适配移动端。
+                </p>
+                <div class="tags">
+                    <span class="tag">HTML/CSS</span>
+                    <span class="tag">响应式设计</span>
+                    <span class="tag">Bootstrap</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="project-card">
+            <div>
+                <h3>📊 Excel 批量处理脚本</h3>
+                <p class="desc">
+                    用 Python 为某诊所编写的数据处理脚本。自动合并多个 Excel 报表、
+                    清洗患者数据、生成统计汇总表格，将 2 小时手工操作缩短到 5 秒。
+                </p>
+                <div class="tags">
+                    <span class="tag">Python</span>
+                    <span class="tag">Pandas</span>
+                    <span class="tag">openpyxl</span>
+                    <span class="tag">自动化</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+    <h2 class="sec-title">关于我</h2>
+    <p class="sec-sub">本科应届，踏实靠谱</p>
+    <div class="about-grid">
+        <div class="about-text">
+            <p>
+                <strong>医学信息工程专业</strong> 本科毕业，具备医学背景与计算机技能的双重优势。
+            </p><br>
+            <p>
+                在校期间系统学习了 <strong>Web 前端开发、数据库、Python 编程、数据结构</strong> 等课程，
+                能够独立完成从需求分析到代码交付的完整流程。
+            </p><br>
+            <p>
+                目前自由接单中，时间充裕，响应快。擅长把客户模糊的需求转化为可交付的产品。
+                价格公道，交付准时，改到满意为止。
+            </p>
+        </div>
+        <ul class="info-list">
+            <li>
+                <span class="label">专业</span>
+                <span>医学信息工程 · 本科</span>
+            </li>
+            <li>
+                <span class="label">所在地</span>
+                <span>中国大陆</span>
+            </li>
+            <li>
+                <span class="label">状态</span>
+                <span style="color:#4ade80">🟢 可接单</span>
+            </li>
+            <li>
+                <span class="label">技术栈</span>
+                <span>HTML / CSS / JS / Python / React / Vue / 小程序</span>
+            </li>
+            <li>
+                <span class="label">交付周期</span>
+                <span>简单页面 1-2 天，整站 3-7 天</span>
+            </li>
+        </ul>
+    </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+    <div class="contact-card">
+        <h2>有需求？聊聊看</h2>
+        <p>先沟通需求，我能做的接，做不了的不会硬接。<br>报价透明，修改不限次数，满意为止。</p>
+        <div class="contact-ways">
+            <a href="#" class="contact-item">
+                <span class="label">📧 邮箱</span>
+                <span class="val">3356837752@qq.com</span>
+            </a>
+            <a href="#" class="contact-item">
+                <span class="label">💬 微信</span>
+                <span class="val">13304495327</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<footer>
+    © 2026 · 承接 Web 开发 / 小程序 / 脚本工具
+</footer>
+
+</body>
+</html>
