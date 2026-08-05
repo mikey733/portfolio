@@ -330,68 +330,60 @@
 <!-- PROJECTS -->
 <section id="projects">
     <h2 class="sec-title">项目作品</h2>
-    <p class="sec-sub">实际交付项目展示</p>
+    <p class="sec-sub">课程设计与毕业设计项目</p>
     <div class="project-list">
 
         <div class="project-card">
             <div>
-                <h3>🏥 智慧医疗数据可视化大屏</h3>
+                <h3>🫁 COVID-19 胸部X光智能诊断系统 · 毕设</h3>
                 <p class="desc">
-                    毕业设计项目，基于 ECharts 的医疗数据可视化看板。展示医院科室运营数据、
-                    患者流量统计、药品库存监控等指标，支持实时数据刷新与多维度筛选。
-                </p>
-                <div class="tags">
-                    <span class="tag">HTML/CSS</span>
-                    <span class="tag">JavaScript</span>
-                    <span class="tag">ECharts</span>
-                    <span class="tag">数据可视化</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="project-card">
-            <div>
-                <h3>📋 患者预约管理系统</h3>
-                <p class="desc">
-                    课程设计项目，基于 Web 的预约挂号管理系统。包含患者信息录入、科室选择、
-                    预约时间管理、排队叫号等功能模块，界面简洁实用。
-                </p>
-                <div class="tags">
-                    <span class="tag">HTML/CSS</span>
-                    <span class="tag">JavaScript</span>
-                    <span class="tag">LocalStorage</span>
-                    <span class="tag">CRUD</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="project-card">
-            <div>
-                <h3>🛒 企业产品展示站</h3>
-                <p class="desc">
-                    为某医疗器械公司搭建的产品展示官网。多页面结构，包含产品目录、
-                    产品详情、公司简介、在线咨询入口，适配移动端。
-                </p>
-                <div class="tags">
-                    <span class="tag">HTML/CSS</span>
-                    <span class="tag">响应式设计</span>
-                    <span class="tag">Bootstrap</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="project-card">
-            <div>
-                <h3>📊 Excel 批量处理脚本</h3>
-                <p class="desc">
-                    用 Python 为某诊所编写的数据处理脚本。自动合并多个 Excel 报表、
-                    清洗患者数据、生成统计汇总表格，将 2 小时手工操作缩短到 5 秒。
+                    基于深度学习的医学影像三分类系统，可自动区分 COVID-19、正常、病毒性肺炎胸部X光片。
+                    采用改进CNN模型（GlobalAveragePooling2D），测试准确率达 91.46%，参数仅 11 万（相比初版减少 400 倍）。
+                    包含 Grad-CAM/Grad-CAM++ 热力图可视化，直观展示模型判断依据。
+                    数据集来自 Kaggle COVID-19 Radiography Database（15,000+ 张影像）。
                 </p>
                 <div class="tags">
                     <span class="tag">Python</span>
-                    <span class="tag">Pandas</span>
-                    <span class="tag">openpyxl</span>
-                    <span class="tag">自动化</span>
+                    <span class="tag">TensorFlow/Keras</span>
+                    <span class="tag">CNN</span>
+                    <span class="tag">Grad-CAM</span>
+                    <span class="tag">医学影像</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="project-card">
+            <div>
+                <h3>🏥 医院固定资产管理系统 · HIS 课程设计</h3>
+                <p class="desc">
+                    基于 C# WinForms 的医院固定资产（设备）管理系统。采用三层架构（Entity/DataAccess/DataBusiness），
+                    实现设备资产增删改查、分页浏览、照片存储、按类型/部门/存放位置筛选。含角色权限管理
+                    （管理员可配置菜单级权限）、组织机构管理（公司/部门/员工）、资产折旧分析等功能模块。
+                </p>
+                <div class="tags">
+                    <span class="tag">C# WinForms</span>
+                    <span class="tag">ADO.NET</span>
+                    <span class="tag">SQL Server</span>
+                    <span class="tag">三层架构</span>
+                    <span class="tag">权限管理</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="project-card">
+            <div>
+                <h3>📋 电子病历管理系统 · 课程设计</h3>
+                <p class="desc">
+                    基于 ASP.NET WebForms 的电子病历管理系统。实现病人信息增删改查、按姓名/ID/科室多维检索、
+                    GridView 分页排序展示。包含角色登录（医生护士/管理员）、Forms Authentication 身份验证、
+                    科室动态筛选等功能。数据库使用 SQL Server LocalDB。
+                </p>
+                <div class="tags">
+                    <span class="tag">ASP.NET WebForms</span>
+                    <span class="tag">C#</span>
+                    <span class="tag">SQL Server</span>
+                    <span class="tag">ADO.NET</span>
+                    <span class="tag">CRUD</span>
                 </div>
             </div>
         </div>
