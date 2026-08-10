@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>前端开发作品集</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --primary: #3b82f6;
+            --pink: #ec4899;
+            --green: #10b981;
+            --text: #e2e8f0;
+            --text-muted: #94a3b8;
+            --radius: 16px;
+        }
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            background-image:
+                radial-gradient(ellipse at 20% 50%, rgba(59,130,246,0.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(236,72,153,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 80%, rgba(16,185,129,0.05) 0%, transparent 60%);
+        }
+        .wrapper { max-width: 960px; width: 100%; }
+        .header { text-align: center; margin-bottom: 48px; }
+        .header h1 {
+            font-size: clamp(28px, 5vw, 42px);
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 12px;
+        }
+        .header p { color: var(--text-muted); font-size: 16px; }
+        .badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(59,130,246,0.15); color: #60a5fa;
+            padding: 6px 16px; border-radius: 20px; font-size: 13px; margin-top: 12px;
+        }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 32px 28px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid rgba(255,255,255,0.05);
+            position: relative; overflow: hidden;
+            text-decoration: none; color: inherit; display: block;
+        }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,0,0,0.3); }
+        .card::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+        }
+        .card:nth-child(1)::before { background: var(--primary); }
+        .card:nth-child(2)::before { background: var(--pink); }
+        .card:nth-child(3)::before { background: var(--green); }
+        .card-icon {
+            width: 52px; height: 52px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px; margin-bottom: 20px;
+        }
+        .card:nth-child(1) .card-icon { background: rgba(59,130,246,0.15); color: #60a5fa; }
+        .card:nth-child(2) .card-icon { background: rgba(236,72,153,0.15); color: #f472b6; }
+        .card:nth-child(3) .card-icon { background: rgba(16,185,129,0.15); color: #34d399; }
+        .card h3 { font-size: 20px; margin-bottom: 8px; }
+        .card .desc { color: var(--text-muted); font-size: 14px; line-height: 1.7; margin-bottom: 16px; }
+        .card .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+        .tag {
+            font-size: 11px; padding: 4px 10px; border-radius: 6px;
+            background: rgba(255,255,255,0.04); color: var(--text-muted);
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .footer { text-align: center; margin-top: 48px; color: var(--text-muted); font-size: 13px; }
+        .footer a { color: #60a5fa; text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div class="header">
+        <h1>Frontend Portfolio</h1>
+        <p>HTML5 · CSS3 · JavaScript · 响应式设计</p>
+        <div class="badge">
+            <i class="fa-solid fa-code"></i> 3 个项目 · 9 个页面 · 纯原生开发
+        </div>
+    </div>
+
+    <div class="grid">
+        <!-- 企业官网 -->
+        <a href="01-企业官网/index.html" class="card" target="_blank">
+            <div class="card-icon"><i class="fa-solid fa-building"></i></div>
+            <h3>企业官网模板</h3>
+            <p class="desc">
+                科技公司响应式官网，包含导航平滑滚动、联系表单弹窗、数字统计动画、移动端适配等功能。
+            </p>
+            <div class="tags">
+                <span class="tag">响应式</span>
+                <span class="tag">模态框</span>
+                <span class="tag">滚动动画</span>
+                <span class="tag">Font Awesome</span>
+            </div>
+        </a>
+
+        <!-- 电商前端 -->
+        <a href="02-电商前端/index.html" class="card" target="_blank">
+            <div class="card-icon"><i class="fa-solid fa-store"></i></div>
+            <h3>电商前端模板</h3>
+            <p class="desc">
+                化妆品电商"花间集"，5 个完整页面（首页、列表、详情、购物车、登录），跨页面购物车数据联动。
+            </p>
+            <div class="tags">
+                <span class="tag">轮播图</span>
+                <span class="tag">localStorage</span>
+                <span class="tag">表单验证</span>
+                <span class="tag">5 页面</span>
+            </div>
+        </a>
+
+        <!-- 后台管理 -->
+        <a href="03-后台管理/index.html" class="card" target="_blank">
+            <div class="card-icon"><i class="fa-solid fa-gauge-high"></i></div>
+            <h3>后台管理模板</h3>
+            <p class="desc">
+                通用后台管理系统，Chart.js 数据图表、搜索过滤表格、表单验证、模态框编辑等功能。
+            </p>
+            <div class="tags">
+                <span class="tag">Chart.js</span>
+                <span class="tag">数据表格</span>
+                <span class="tag">搜索过滤</span>
+                <span class="tag">3 页面</span>
+            </div>
+        </a>
+    </div>
+
+    <div class="footer">
+        <i class="fa-brands fa-github"></i>
+        <a href="https://github.com/mikey733/portfolio" target="_blank">github.com/mikey733/portfolio</a>
+    </div>
+</div>
+</body>
+</html>
