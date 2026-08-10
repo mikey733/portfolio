@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>后台管理系统 - 仪表盘</title>
+
+  <!-- Font Awesome 图标库 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* ============================================================
+       CSS 变量 — 统一管理主题色
+       ============================================================ */
+    :root {
+      --sidebar-bg: #1e293b;           /* 侧边栏深蓝灰背景 */
+      --sidebar-hover: #334155;        /* 侧边栏悬停 */
+      --sidebar-active: #3b82f6;       /* 侧边栏选中高亮 */
+      --sidebar-width: 240px;          /* 侧边栏展开宽度 */
+      --sidebar-collapsed: 0px;        /* 侧边栏收起宽度(移动端) */
+      --topbar-height: 60px;           /* 顶部栏高度 */
+      --primary: #3b82f6;              /* 主题蓝 */
+      --primary-light: #eff6ff;        /* 浅蓝背景 */
+      --success: #10b981;              /* 绿色 */
+      --warning: #f59e0b;              /* 橙色 */
+      --danger: #ef4444;               /* 红色 */
+      --text-main: #1e293b;            /* 主文字色 */
+      --text-secondary: #64748b;       /* 次要文字色 */
+      --border: #e2e8f0;               /* 边框色 */
+      --bg-page: #f1f5f9;              /* 页面背景 */
+      --bg-card: #ffffff;              /* 卡片背景 */
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+      --radius: 8px;
+      --transition: 0.2s ease;
+    }
+
+    /* ============================================================
+       全局重置
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                   "Microsoft YaHei", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    /* ============================================================
+       侧边栏
+       ============================================================ */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      color: #cbd5e1;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition);
+    }
+
+    /* 侧边栏 Logo 区域 */
+    .sidebar-logo {
+      height: var(--topbar-height);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+    .sidebar-logo i { font-size: 24px; color: var(--primary); }
+
+    /* 菜单列表 */
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 0;
+    }
+    .sidebar-nav li { margin: 2px 8px; }
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: background var(--transition), color var(--transition);
+      white-space: nowrap;
+    }
+    .sidebar-nav a:hover { background: var(--sidebar-hover); color: #e2e8f0; }
+    /* 当前页高亮 */
+    .sidebar-nav a.active {
+      background: var(--sidebar-active);
+      color: #fff;
+    }
+
+    /* 侧边栏底部 */
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       主内容区
+       ============================================================ */
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: margin-left var(--transition);
+    }
+
+    /* ============================================================
+       顶部导航条
+       ============================================================ */
+    .topbar {
+      height: var(--topbar-height);
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* 汉堡菜单按钮（移动端显示） */
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 22px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    /* 搜索框 */
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--bg-page);
+      border-radius: 20px;
+      padding: 6px 16px;
+      gap: 8px;
+      width: 280px;
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      flex: 1;
+      font-size: 14px;
+    }
+    .search-box i { color: var(--text-secondary); font-size: 14px; }
+
+    /* 右侧工具栏 */
+    .topbar-right { display: flex; align-items: center; gap: 20px; }
+
+    /* 消息通知 */
+    .notify-btn {
+      position: relative;
+      background: none;
+      border: none;
+      font-size: 18px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .notify-btn .badge {
+      position: absolute;
+      top: -6px;
+      right: -8px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 用户头像下拉 */
+    .user-menu {
+      position: relative;
+      cursor: pointer;
+    }
+    .user-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 44px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      min-width: 160px;
+      z-index: 200;
+    }
+    .dropdown-menu.show { display: block; }
+    .dropdown-menu a {
+      display: block;
+      padding: 10px 16px;
+      font-size: 13px;
+      transition: background var(--transition);
+    }
+    .dropdown-menu a:hover { background: var(--bg-page); }
+
+    /* ============================================================
+       内容区
+       ============================================================ */
+    .content {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    .page-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; }
+
+    /* ============================================================
+       统计卡片行
+       ============================================================ */
+    .stat-cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      cursor: pointer;
+      transition: transform var(--transition), box-shadow var(--transition);
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .stat-info .stat-label { font-size: 13px; color: var(--text-secondary); margin-bottom: 6px; }
+    .stat-info .stat-value { font-size: 28px; font-weight: 700; color: var(--text-main); }
+    .stat-info .stat-change {
+      font-size: 12px;
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .stat-change.up { color: var(--success); }
+    .stat-change.down { color: var(--danger); }
+
+    .stat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+    .stat-icon.blue  { background: #eff6ff; color: #3b82f6; }
+    .stat-icon.green { background: #ecfdf5; color: #10b981; }
+    .stat-icon.purple { background: #f5f3ff; color: #8b5cf6; }
+    .stat-icon.orange { background: #fff7ed; color: #f97316; }
+
+    /* ============================================================
+       图表区域
+       ============================================================ */
+    .charts-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .chart-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+    }
+    .chart-card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text-main);
+    }
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .chart-wrap canvas { width: 100% !important; }
+
+    /* ============================================================
+       最近订单表格
+       ============================================================ */
+    .table-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+    }
+    .table-card h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    thead th {
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 13px;
+      border-bottom: 2px solid var(--border);
+    }
+    tbody td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    /* 表格行悬停高亮 */
+    tbody tr:hover { background: #f8fafc; }
+
+    /* 状态标签 */
+    .status-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .status-tag.success  { background: #ecfdf5; color: #059669; }
+    .status-tag.warning  { background: #fffbeb; color: #d97706; }
+    .status-tag.processing { background: #eff6ff; color: #2563eb; }
+
+    /* ============================================================
+       Toast 通知
+       ============================================================ */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 8px;
+      z-index: 9999;
+      opacity: 0;
+      transition: all .3s;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+    .toast.success { background: #10b981; }
+    .toast.error { background: #ef4444; }
+    .toast.info { background: #3b82f6; }
+
+    /* ============================================================
+       模态框
+       ============================================================ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .modal-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal {
+      background: var(--bg-card);
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      width: 90%;
+      max-width: 560px;
+      max-height: 80vh;
+      overflow-y: auto;
+      transform: translateY(20px) scale(0.97);
+      transition: transform 0.25s ease;
+    }
+    .modal-overlay.show .modal {
+      transform: translateY(0) scale(1);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h3 {
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: background var(--transition);
+    }
+    .modal-close:hover { background: var(--bg-page); }
+    .modal-body { padding: 20px 24px; }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 16px 24px 20px;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: background var(--transition), box-shadow var(--transition);
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #2563eb; box-shadow: var(--shadow-md); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .btn-outline:hover { background: var(--bg-page); }
+    .btn-sm {
+      padding: 5px 12px;
+      font-size: 12px;
+      border-radius: 4px;
+    }
+
+    /* 订单详情网格 */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px 20px;
+    }
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .detail-item .detail-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .detail-item .detail-value {
+      font-size: 14px;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    /* ============================================================
+       遮罩层（移动端侧边栏展开时）
+       ============================================================ */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 99;
+    }
+    .sidebar-overlay.show { display: block; }
+
+    /* ============================================================
+       响应式 — 平板 (≤1024px)
+       ============================================================ */
+    @media (max-width: 1024px) {
+      .stat-cards { grid-template-columns: repeat(2, 1fr); }
+      .charts-row { grid-template-columns: 1fr; }
+    }
+
+    /* ============================================================
+       响应式 — 手机 (≤768px)
+       ============================================================ */
+    @media (max-width: 768px) {
+      /* 侧边栏默认隐藏 */
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-left: 0; }
+      .menu-toggle { display: block; }
+      .search-box { width: 180px; }
+      .stat-cards { grid-template-columns: 1fr; }
+      .content { padding: 16px; }
+      .detail-grid { grid-template-columns: 1fr; }
+      .modal { max-width: 95%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 侧边栏 ==================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <i class="fa-solid fa-cubes"></i>
+      <span>Admin Pro</span>
+    </div>
+
+    <ul class="sidebar-nav">
+      <li><a href="index.html" class="active"><i class="fa-solid fa-gauge-high"></i> 仪表盘</a></li>
+      <li><a href="tables.html"><i class="fa-solid fa-table"></i> 表格</a></li>
+      <li><a href="forms.html"><i class="fa-solid fa-file-lines"></i> 表单</a></li>
+      <li><a href="#"><i class="fa-solid fa-chart-bar"></i> 图表</a></li>
+      <li><a href="#"><i class="fa-solid fa-gear"></i> 设置</a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <i class="fa-regular fa-circle-dot"></i> 系统运行中
+    </div>
+  </aside>
+
+  <!-- 移动端遮罩 -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ==================== 主内容区 ==================== -->
+  <div class="main-area">
+
+    <!-- ========== 顶部导航条 ========== -->
+    <header class="topbar">
+      <!-- 汉堡菜单 -->
+      <button class="menu-toggle" id="menuToggle">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+
+      <!-- 搜索框 -->
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="搜索订单、产品...">
+      </div>
+
+      <div class="topbar-right">
+        <!-- 通知按钮 -->
+        <button class="notify-btn" title="消息通知">
+          <i class="fa-regular fa-bell"></i>
+          <span class="badge">3</span>
+        </button>
+
+        <!-- 用户菜单 -->
+        <div class="user-menu" id="userMenu">
+          <div class="user-trigger" id="userTrigger">
+            <span class="user-avatar">张</span>
+            <span>管理员 <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i></span>
+          </div>
+          <div class="dropdown-menu" id="dropdownMenu">
+            <a href="#"><i class="fa-regular fa-user" style="margin-right:8px;"></i>个人中心</a>
+            <a href="#"><i class="fa-solid fa-gear" style="margin-right:8px;"></i>账号设置</a>
+            <a href="#" style="color:var(--danger);"><i class="fa-solid fa-right-from-bracket" style="margin-right:8px;"></i>退出登录</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========== 页面内容 ========== -->
+    <div class="content">
+
+      <h1 class="page-title">仪表盘</h1>
+
+      <!-- ===== 统计卡片行 ===== -->
+      <div class="stat-cards">
+        <!-- 卡片1: 今日订单数 -->
+        <div class="stat-card" data-stat="orders">
+          <div class="stat-info">
+            <div class="stat-label">今日订单数</div>
+            <div class="stat-value">1,248</div>
+            <div class="stat-change up">
+              <i class="fa-solid fa-arrow-up"></i> 12.5% 较昨日
+            </div>
+          </div>
+          <div class="stat-icon blue"><i class="fa-solid fa-cart-shopping"></i></div>
+        </div>
+
+        <!-- 卡片2: 总收入 -->
+        <div class="stat-card" data-stat="revenue">
+          <div class="stat-info">
+            <div class="stat-label">总收入</div>
+            <div class="stat-value">¥32,680</div>
+            <div class="stat-change up">
+              <i class="fa-solid fa-arrow-up"></i> 8.2% 较昨日
+            </div>
+          </div>
+          <div class="stat-icon green"><i class="fa-solid fa-yen-sign"></i></div>
+        </div>
+
+        <!-- 卡片3: 新增用户 -->
+        <div class="stat-card" data-stat="users">
+          <div class="stat-info">
+            <div class="stat-label">新增用户</div>
+            <div class="stat-value">356</div>
+            <div class="stat-change down">
+              <i class="fa-solid fa-arrow-down"></i> 3.1% 较昨日
+            </div>
+          </div>
+          <div class="stat-icon purple"><i class="fa-solid fa-user-plus"></i></div>
+        </div>
+
+        <!-- 卡片4: 转化率 -->
+        <div class="stat-card" data-stat="conversion">
+          <div class="stat-info">
+            <div class="stat-label">转化率</div>
+            <div class="stat-value">4.8%</div>
+            <div class="stat-change up">
+              <i class="fa-solid fa-arrow-up"></i> 1.2% 较昨日
+            </div>
+          </div>
+          <div class="stat-icon orange"><i class="fa-solid fa-chart-line"></i></div>
+        </div>
+      </div>
+
+      <!-- ===== 图表区域 ===== -->
+      <div class="charts-row">
+        <!-- 左：近7天销售趋势折线图 -->
+        <div class="chart-card">
+          <h3>近7天销售趋势</h3>
+          <div class="chart-wrap">
+            <canvas id="salesChart" height="280"></canvas>
+          </div>
+        </div>
+
+        <!-- 右：产品分类占比饼图 -->
+        <div class="chart-card">
+          <h3>产品分类占比</h3>
+          <div class="chart-wrap">
+            <canvas id="categoryChart" height="280"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== 最近订单表格 ===== -->
+      <div class="table-card">
+        <h3>最近订单</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>订单号</th>
+                <th>客户</th>
+                <th>金额</th>
+                <th>状态</th>
+                <th>时间</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-order='{"id":"#ORD-20240810-001","customer":"张三","amount":"¥1,280.00","status":"已完成","time":"2024-08-10 14:30","phone":"138****1234","address":"北京市朝阳区建国路88号","product":"无线蓝牙耳机 Pro x2","payment":"微信支付"}'>
+                <td>#ORD-20240810-001</td>
+                <td>张三</td>
+                <td>¥1,280.00</td>
+                <td><span class="status-tag success">已完成</span></td>
+                <td>2024-08-10 14:30</td>
+                <td><button class="btn btn-outline btn-sm view-order"><i class="fa-solid fa-eye"></i> 详情</button></td>
+              </tr>
+              <tr data-order='{"id":"#ORD-20240810-002","customer":"李四","amount":"¥3,500.00","status":"处理中","time":"2024-08-10 13:15","phone":"139****5678","address":"上海市浦东新区陆家嘴金融城","product":"智能手表 S8 x1","payment":"支付宝"}'>
+                <td>#ORD-20240810-002</td>
+                <td>李四</td>
+                <td>¥3,500.00</td>
+                <td><span class="status-tag processing">处理中</span></td>
+                <td>2024-08-10 13:15</td>
+                <td><button class="btn btn-outline btn-sm view-order"><i class="fa-solid fa-eye"></i> 详情</button></td>
+              </tr>
+              <tr data-order='{"id":"#ORD-20240810-003","customer":"王五","amount":"¥680.00","status":"待付款","time":"2024-08-10 11:42","phone":"186****9012","address":"广州市天河区珠江新城","product":"有机绿茶礼盒 x3","payment":"待支付"}'>
+                <td>#ORD-20240810-003</td>
+                <td>王五</td>
+                <td>¥680.00</td>
+                <td><span class="status-tag warning">待付款</span></td>
+                <td>2024-08-10 11:42</td>
+                <td><button class="btn btn-outline btn-sm view-order"><i class="fa-solid fa-eye"></i> 详情</button></td>
+              </tr>
+              <tr data-order='{"id":"#ORD-20240809-018","customer":"赵六","amount":"¥2,150.00","status":"已完成","time":"2024-08-09 16:20","phone":"158****3456","address":"深圳市南山区科技园","product":"男士休闲跑鞋 x2 + 运动袜 x5","payment":"银行卡"}'>
+                <td>#ORD-20240809-018</td>
+                <td>赵六</td>
+                <td>¥2,150.00</td>
+                <td><span class="status-tag success">已完成</span></td>
+                <td>2024-08-09 16:20</td>
+                <td><button class="btn btn-outline btn-sm view-order"><i class="fa-solid fa-eye"></i> 详情</button></td>
+              </tr>
+              <tr data-order='{"id":"#ORD-20240809-017","customer":"孙七","amount":"¥920.00","status":"已完成","time":"2024-08-09 10:05","phone":"177****7890","address":"杭州市西湖区文三路","product":"北欧风格台灯 x1 + USB-C充电线 x3","payment":"微信支付"}'>
+                <td>#ORD-20240809-017</td>
+                <td>孙七</td>
+                <td>¥920.00</td>
+                <td><span class="status-tag success">已完成</span></td>
+                <td>2024-08-09 10:05</td>
+                <td><button class="btn btn-outline btn-sm view-order"><i class="fa-solid fa-eye"></i> 详情</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main-area -->
+
+  <!-- ==================== Toast 容器 ==================== -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ==================== 统计详情模态框 ==================== -->
+  <div class="modal-overlay" id="statModalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="statModalTitle">统计详情</h3>
+        <button class="modal-close" id="statModalClose"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="statModalBody">
+        <!-- 动态填充 -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" id="statModalOk">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 订单详情模态框 ==================== -->
+  <div class="modal-overlay" id="orderModalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="orderModalTitle">订单详情</h3>
+        <button class="modal-close" id="orderModalClose"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body" id="orderModalBody">
+        <!-- 动态填充 -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="orderModalCloseBtn">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       JavaScript — 菜单交互 + 图表初始化 + Toast + 模态框
+       ============================================================ -->
+  <script>
+    (function() {
+
+      // ---- Toast 通知 ----
+      function showToast(msg, type) {
+        type = type || '';
+        var toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.className = 'toast ' + type + ' show';
+        clearTimeout(toast._timeout);
+        toast._timeout = setTimeout(function() {
+          toast.classList.remove('show');
+        }, 2200);
+      }
+
+      // ---- 移动端侧边栏开关 ----
+      var sidebar = document.getElementById('sidebar');
+      var overlay = document.getElementById('sidebarOverlay');
+      var toggleBtn = document.getElementById('menuToggle');
+
+      function openSidebar() {
+        sidebar.classList.add('open');
+        overlay.classList.add('show');
+      }
+      function closeSidebar() {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('show');
+      }
+
+      toggleBtn.addEventListener('click', function() {
+        sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+      });
+      overlay.addEventListener('click', closeSidebar);
+
+      // ---- 用户菜单下拉 ----
+      var userTrigger = document.getElementById('userTrigger');
+      var dropdownMenu = document.getElementById('dropdownMenu');
+
+      userTrigger.addEventListener('click', function(e) {
+        e.stopPropagation();
+        dropdownMenu.classList.toggle('show');
+      });
+      document.addEventListener('click', function() {
+        dropdownMenu.classList.remove('show');
+      });
+
+      // ---- Chart.js 折线图：近7天销售趋势 ----
+      var salesCtx = document.getElementById('salesChart').getContext('2d');
+      new Chart(salesCtx, {
+        type: 'line',
+        data: {
+          labels: ['8/04', '8/05', '8/06', '8/07', '8/08', '8/09', '8/10'],
+          datasets: [{
+            label: '销售额 (元)',
+            data: [8200, 9300, 10100, 8900, 11200, 12500, 10800],
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59,130,246,0.08)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3,
+            pointBackgroundColor: '#3b82f6',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              grid: { color: '#f1f5f9' },
+              ticks: { callback: function(v) { return '¥' + v.toLocaleString(); } }
+            },
+            x: {
+              grid: { display: false }
+            }
+          }
+        }
+      });
+
+      // ---- Chart.js 饼图：产品分类占比 ----
+      var catCtx = document.getElementById('categoryChart').getContext('2d');
+      new Chart(catCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['电子产品', '服装鞋帽', '家居用品', '食品饮料', '其他'],
+          datasets: [{
+            data: [35, 25, 20, 12, 8],
+            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#f97316'],
+            borderColor: '#fff',
+            borderWidth: 2,
+            hoverBorderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 16,
+                usePointStyle: true,
+                pointStyleWidth: 10
+              }
+            }
+          }
+        }
+      });
+
+      // ---- 统计卡片点击 → 弹出详情模态框 ----
+      var statDetailData = {
+        orders: {
+          title: '今日订单数 — 详情',
+          items: [
+            { label: '总订单数', value: '1,248 单' },
+            { label: '已完成', value: '986 单 (79.0%)' },
+            { label: '处理中', value: '187 单 (15.0%)' },
+            { label: '待付款', value: '75 单 (6.0%)' },
+            { label: '较昨日增长', value: '+12.5%' },
+            { label: '平均客单价', value: '¥261.86' }
+          ]
+        },
+        revenue: {
+          title: '总收入 — 详情',
+          items: [
+            { label: '今日总收入', value: '¥32,680.00' },
+            { label: '线上渠道', value: '¥22,876.00 (70%)' },
+            { label: '线下渠道', value: '¥9,804.00 (30%)' },
+            { label: '较昨日增长', value: '+8.2%' },
+            { label: '退款金额', value: '¥1,250.00' },
+            { label: '净收入', value: '¥31,430.00' }
+          ]
+        },
+        users: {
+          title: '新增用户 — 详情',
+          items: [
+            { label: '今日新增', value: '356 人' },
+            { label: '微信渠道', value: '178 人 (50%)' },
+            { label: 'APP注册', value: '112 人 (31.5%)' },
+            { label: '网页注册', value: '66 人 (18.5%)' },
+            { label: '较昨日变化', value: '-3.1%' },
+            { label: '总用户数', value: '128,560 人' }
+          ]
+        },
+        conversion: {
+          title: '转化率 — 详情',
+          items: [
+            { label: '今日转化率', value: '4.8%' },
+            { label: '访问量', value: '26,000 次' },
+            { label: '下单数', value: '1,248 单' },
+            { label: '加购率', value: '12.3%' },
+            { label: '较昨日增长', value: '+1.2%' },
+            { label: '行业平均', value: '3.2%' }
+          ]
+        }
+      };
+
+      var statModalOverlay = document.getElementById('statModalOverlay');
+      var statModalTitle = document.getElementById('statModalTitle');
+      var statModalBody = document.getElementById('statModalBody');
+
+      function openStatModal(statKey) {
+        var data = statDetailData[statKey];
+        if (!data) return;
+        statModalTitle.textContent = data.title;
+        var html = '<div class="detail-grid">';
+        data.items.forEach(function(item) {
+          html += '<div class="detail-item"><span class="detail-label">' + item.label + '</span><span class="detail-value">' + item.value + '</span></div>';
+        });
+        html += '</div>';
+        statModalBody.innerHTML = html;
+        statModalOverlay.classList.add('show');
+      }
+
+      function closeStatModal() {
+        statModalOverlay.classList.remove('show');
+      }
+
+      document.querySelectorAll('.stat-card').forEach(function(card) {
+        card.addEventListener('click', function() {
+          var statKey = this.getAttribute('data-stat');
+          openStatModal(statKey);
+        });
+      });
+
+      document.getElementById('statModalClose').addEventListener('click', closeStatModal);
+      document.getElementById('statModalOk').addEventListener('click', closeStatModal);
+      statModalOverlay.addEventListener('click', function(e) {
+        if (e.target === statModalOverlay) closeStatModal();
+      });
+
+      // ---- 订单详情模态框 ----
+      var orderModalOverlay = document.getElementById('orderModalOverlay');
+      var orderModalTitle = document.getElementById('orderModalTitle');
+      var orderModalBody = document.getElementById('orderModalBody');
+
+      function openOrderModal(orderData) {
+        orderModalTitle.textContent = '订单详情 — ' + orderData.id;
+        var html = '<div class="detail-grid">';
+        html += '<div class="detail-item"><span class="detail-label">订单号</span><span class="detail-value">' + orderData.id + '</span></div>';
+        html += '<div class="detail-item"><span class="detail-label">客户</span><span class="detail-value">' + orderData.customer + '</span></div>';
+        html += '<div class="detail-item"><span class="detail-label">联系电话</span><span class="detail-value">' + orderData.phone + '</span></div>';
+        html += '<div class="detail-item"><span class="detail-label">订单金额</span><span class="detail-value" style="color:var(--primary);font-weight:700;">' + orderData.amount + '</span></div>';
+        html += '<div class="detail-item"><span class="detail-label">订单状态</span><span class="detail-value">' + orderData.status + '</span></div>';
+        html += '<div class="detail-item"><span class="detail-label">下单时间</span><span class="detail-value">' + orderData.time + '</span></div>';
+        html += '<div class="detail-item"><span class="detail-label">支付方式</span><span class="detail-value">' + orderData.payment + '</span></div>';
+        html += '<div class="detail-item"><span class="detail-label">收货地址</span><span class="detail-value">' + orderData.address + '</span></div>';
+        html += '<div class="detail-item" style="grid-column:1/-1;"><span class="detail-label">商品明细</span><span class="detail-value">' + orderData.product + '</span></div>';
+        html += '</div>';
+        orderModalBody.innerHTML = html;
+        orderModalOverlay.classList.add('show');
+      }
+
+      function closeOrderModal() {
+        orderModalOverlay.classList.remove('show');
+      }
+
+      document.querySelectorAll('.view-order').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          var row = this.closest('tr');
+          var orderData = JSON.parse(row.getAttribute('data-order'));
+          openOrderModal(orderData);
+        });
+      });
+
+      document.getElementById('orderModalClose').addEventListener('click', closeOrderModal);
+      document.getElementById('orderModalCloseBtn').addEventListener('click', closeOrderModal);
+      orderModalOverlay.addEventListener('click', function(e) {
+        if (e.target === orderModalOverlay) closeOrderModal();
+      });
+
+      // ---- ESC 关闭所有模态框 ----
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          closeStatModal();
+          closeOrderModal();
+        }
+      });
+
+      // 页面加载 Toast 提示
+      showToast('欢迎回来，管理员', 'info');
+
+    })();
+  </script>
+
+</body>
+</html>

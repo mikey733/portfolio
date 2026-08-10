@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>后台管理系统 - 表单</title>
+
+  <!-- Font Awesome 图标库 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* ============================================================
+       CSS 变量 — 统一管理主题色
+       ============================================================ */
+    :root {
+      --sidebar-bg: #1e293b;
+      --sidebar-hover: #334155;
+      --sidebar-active: #3b82f6;
+      --sidebar-width: 240px;
+      --topbar-height: 60px;
+      --primary: #3b82f6;
+      --primary-light: #eff6ff;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text-main: #1e293b;
+      --text-secondary: #64748b;
+      --border: #e2e8f0;
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+      --radius: 8px;
+      --transition: 0.2s ease;
+    }
+
+    /* ============================================================
+       全局重置
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                   "Microsoft YaHei", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    /* ============================================================
+       侧边栏
+       ============================================================ */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      color: #cbd5e1;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition);
+    }
+    .sidebar-logo {
+      height: var(--topbar-height);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+    .sidebar-logo i { font-size: 24px; color: var(--primary); }
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 0;
+    }
+    .sidebar-nav li { margin: 2px 8px; }
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: background var(--transition), color var(--transition);
+      white-space: nowrap;
+    }
+    .sidebar-nav a:hover { background: var(--sidebar-hover); color: #e2e8f0; }
+    .sidebar-nav a.active {
+      background: var(--sidebar-active);
+      color: #fff;
+    }
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       主内容区
+       ============================================================ */
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: margin-left var(--transition);
+    }
+
+    /* ============================================================
+       顶部导航条
+       ============================================================ */
+    .topbar {
+      height: var(--topbar-height);
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 22px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 4px;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--bg-page);
+      border-radius: 20px;
+      padding: 6px 16px;
+      gap: 8px;
+      width: 280px;
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      flex: 1;
+      font-size: 14px;
+    }
+    .search-box i { color: var(--text-secondary); font-size: 14px; }
+    .topbar-right { display: flex; align-items: center; gap: 20px; }
+    .notify-btn {
+      position: relative;
+      background: none;
+      border: none;
+      font-size: 18px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .notify-btn .badge {
+      position: absolute;
+      top: -6px;
+      right: -8px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .user-menu { position: relative; cursor: pointer; }
+    .user-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 44px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      min-width: 160px;
+      z-index: 200;
+    }
+    .dropdown-menu.show { display: block; }
+    .dropdown-menu a {
+      display: block;
+      padding: 10px 16px;
+      font-size: 13px;
+      transition: background var(--transition);
+    }
+    .dropdown-menu a:hover { background: var(--bg-page); }
+
+    /* ============================================================
+       内容区
+       ============================================================ */
+    .content {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    .page-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; }
+
+    /* ============================================================
+       表单容器
+       ============================================================ */
+    .form-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 32px;
+      max-width: 800px;
+    }
+
+    /* ===== 分组标题 ===== */
+    .form-section {
+      margin-bottom: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .form-section:last-of-type { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 16px;
+      padding-left: 12px;
+      border-left: 3px solid var(--primary);
+    }
+
+    /* ===== 表单行 ===== */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px 24px;
+      margin-bottom: 16px;
+    }
+    .form-row:last-child { margin-bottom: 0; }
+
+    /* ===== 表单组（单个字段） ===== */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 标签 */
+    .form-group label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+    /* 必填项红星 */
+    .required {
+      color: var(--danger);
+      margin-left: 2px;
+      font-weight: 700;
+    }
+
+    /* 输入框 / 下拉框 / 文本域 通用样式 */
+    .form-input,
+    .form-select,
+    .form-textarea {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text-main);
+      background: var(--bg-card);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      width: 100%;
+      line-height: 1.5;
+    }
+    /* ---- focus 时边框变为主题色 ---- */
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+    /* 错误状态 */
+    .form-input.error,
+    .form-select.error,
+    .form-textarea.error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(239,68,68,0.1);
+    }
+
+    /* placeholder 颜色 */
+    .form-input::placeholder,
+    .form-textarea::placeholder { color: #94a3b8; }
+
+    /* 下拉框定制 */
+    .form-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      cursor: pointer;
+    }
+
+    /* 文本域 */
+    .form-textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    /* 输入框前缀/后缀提示 */
+    .input-hint {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* ============================================================
+       图片上传区域（占位）
+       ============================================================ */
+    .upload-area {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 36px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color var(--transition), background var(--transition);
+    }
+    .upload-area:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+    .upload-area i {
+      font-size: 36px;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .upload-area .upload-text {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    .upload-area .upload-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    /* ============================================================
+       按钮组
+       ============================================================ */
+    .form-actions {
+      display: flex;
+      gap: 12px;
+      padding-top: 24px;
+      margin-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 28px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: background var(--transition), box-shadow var(--transition);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #2563eb;
+      box-shadow: var(--shadow-md);
+    }
+    .btn-reset {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+    .btn-reset:hover { background: var(--bg-page); }
+
+    /* ============================================================
+       遮罩层（移动端）
+       ============================================================ */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 99;
+    }
+    .sidebar-overlay.show { display: block; }
+
+    /* ============================================================
+       Toast 通知
+       ============================================================ */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 8px;
+      z-index: 9999;
+      opacity: 0;
+      transition: all .3s;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+    .toast.success { background: #10b981; }
+    .toast.error { background: #ef4444; }
+    .toast.info { background: #3b82f6; }
+
+    /* ============================================================
+       响应式 — 平板 (≤1024px)
+       ============================================================ */
+    @media (max-width: 1024px) {
+      .form-row { grid-template-columns: 1fr; }
+      .form-card { max-width: 100%; padding: 20px; }
+    }
+
+    /* ============================================================
+       响应式 — 手机 (≤768px)
+       ============================================================ */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-left: 0; }
+      .menu-toggle { display: block; }
+      .search-box { width: 160px; }
+      .content { padding: 16px; }
+      .form-card { padding: 16px; }
+      .form-actions { flex-direction: column; }
+      .form-actions .btn { width: 100%; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 侧边栏 ==================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <i class="fa-solid fa-cubes"></i>
+      <span>Admin Pro</span>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="index.html"><i class="fa-solid fa-gauge-high"></i> 仪表盘</a></li>
+      <li><a href="tables.html"><i class="fa-solid fa-table"></i> 表格</a></li>
+      <li><a href="forms.html" class="active"><i class="fa-solid fa-file-lines"></i> 表单</a></li>
+      <li><a href="#"><i class="fa-solid fa-chart-bar"></i> 图表</a></li>
+      <li><a href="#"><i class="fa-solid fa-gear"></i> 设置</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <i class="fa-regular fa-circle-dot"></i> 系统运行中
+    </div>
+  </aside>
+
+  <!-- 移动端遮罩 -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ==================== 主内容区 ==================== -->
+  <div class="main-area">
+
+    <!-- ========== 顶部导航条 ========== -->
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="搜索订单、产品...">
+      </div>
+      <div class="topbar-right">
+        <button class="notify-btn" title="消息通知">
+          <i class="fa-regular fa-bell"></i>
+          <span class="badge">2</span>
+        </button>
+        <div class="user-menu" id="userMenu">
+          <div class="user-trigger" id="userTrigger">
+            <span class="user-avatar">张</span>
+            <span>管理员 <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i></span>
+          </div>
+          <div class="dropdown-menu" id="dropdownMenu">
+            <a href="#"><i class="fa-regular fa-user" style="margin-right:8px;"></i>个人中心</a>
+            <a href="#"><i class="fa-solid fa-gear" style="margin-right:8px;"></i>账号设置</a>
+            <a href="#" style="color:var(--danger);"><i class="fa-solid fa-right-from-bracket" style="margin-right:8px;"></i>退出登录</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========== 页面内容 ========== -->
+    <div class="content">
+
+      <h1 class="page-title">新增产品</h1>
+
+      <!-- ===== 表单区域 ===== -->
+      <div class="form-card">
+
+        <!-- === 基本信息 === -->
+        <div class="form-section">
+          <h2 class="section-title">基本信息</h2>
+
+          <div class="form-row">
+            <!-- 产品名称（必填） -->
+            <div class="form-group">
+              <label>
+                产品名称
+                <span class="required" title="必填项">*</span>
+              </label>
+              <input type="text" class="form-input" id="productName"
+                     placeholder="请输入产品名称" maxlength="50">
+              <span class="input-hint">最多50个字符</span>
+            </div>
+
+            <!-- 分类选择（必填） -->
+            <div class="form-group">
+              <label>
+                产品分类
+                <span class="required" title="必填项">*</span>
+              </label>
+              <select class="form-select" id="productCategory">
+                <option value="">请选择分类</option>
+                <option value="electronics">电子产品</option>
+                <option value="clothing">服装鞋帽</option>
+                <option value="home">家居用品</option>
+                <option value="food">食品饮料</option>
+                <option value="other">其他</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <!-- 品牌 -->
+            <div class="form-group">
+              <label>品牌</label>
+              <input type="text" class="form-input" id="brandName"
+                     placeholder="请输入品牌名称">
+            </div>
+
+            <!-- 产品编码 -->
+            <div class="form-group">
+              <label>产品编码</label>
+              <input type="text" class="form-input" id="productCode"
+                     placeholder="自动生成" disabled>
+              <span class="input-hint">系统自动生成，无需填写</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- === 价格库存 === -->
+        <div class="form-section">
+          <h2 class="section-title">价格与库存</h2>
+
+          <div class="form-row">
+            <!-- 原价（必填） -->
+            <div class="form-group">
+              <label>
+                原价
+                <span class="required" title="必填项">*</span>
+              </label>
+              <input type="number" class="form-input" id="originalPrice"
+                     placeholder="0.00" min="0" step="0.01">
+              <span class="input-hint">单位：元</span>
+            </div>
+
+            <!-- 售价（必填） -->
+            <div class="form-group">
+              <label>
+                售价
+                <span class="required" title="必填项">*</span>
+              </label>
+              <input type="number" class="form-input" id="salePrice"
+                     placeholder="0.00" min="0" step="0.01">
+              <span class="input-hint">单位：元</span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <!-- 库存（必填） -->
+            <div class="form-group">
+              <label>
+                库存数量
+                <span class="required" title="必填项">*</span>
+              </label>
+              <input type="number" class="form-input" id="stock"
+                     placeholder="0" min="0" step="1">
+            </div>
+
+            <!-- SKU -->
+            <div class="form-group">
+              <label>SKU</label>
+              <input type="text" class="form-input" id="sku"
+                     placeholder="请输入SKU编码">
+              <span class="input-hint">库存量单位标识</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- === 产品描述 === -->
+        <div class="form-section">
+          <h2 class="section-title">产品描述</h2>
+
+          <div class="form-row" style="grid-template-columns: 1fr;">
+            <div class="form-group">
+              <label>详细描述</label>
+              <textarea class="form-textarea" id="description"
+                        placeholder="请输入产品详细描述，包括功能特点、规格参数、使用说明等..."></textarea>
+              <span class="input-hint">支持换行，最多2000字</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- === 产品图片 === -->
+        <div class="form-section">
+          <h2 class="section-title">产品图片</h2>
+
+          <div class="form-row" style="grid-template-columns: 1fr;">
+            <div class="form-group">
+              <!-- 上传占位区域 -->
+              <div class="upload-area" id="uploadArea" title="点击上传产品图片">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <div class="upload-text">点击或拖拽图片到此处上传</div>
+                <div class="upload-sub">支持 JPG、PNG、WebP 格式，单张不超过 5MB，最多 5 张</div>
+              </div>
+              <!-- 已上传图片预览列表（动态插入） -->
+              <div class="upload-preview-list" id="uploadPreview"
+                   style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- === 操作按钮 === -->
+        <div class="form-actions">
+          <button type="button" class="btn btn-primary" id="submitBtn">
+            <i class="fa-solid fa-check"></i> 提交产品
+          </button>
+          <button type="button" class="btn btn-reset" id="resetBtn">
+            <i class="fa-solid fa-rotate-left"></i> 重置表单
+          </button>
+        </div>
+
+      </div><!-- /form-card -->
+
+    </div><!-- /content -->
+  </div><!-- /main-area -->
+
+  <!-- ==================== Toast 容器 ==================== -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ============================================================
+       JavaScript — 菜单交互 + 表单验证
+       ============================================================ -->
+  <script>
+    (function() {
+
+      // ---- Toast 通知 ----
+      function showToast(msg, type) {
+        type = type || '';
+        var toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.className = 'toast ' + type + ' show';
+        clearTimeout(toast._timeout);
+        toast._timeout = setTimeout(function() {
+          toast.classList.remove('show');
+        }, 2200);
+      }
+
+      // ---- 移动端侧边栏开关 ----
+      var sidebar = document.getElementById('sidebar');
+      var overlay = document.getElementById('sidebarOverlay');
+      var toggleBtn = document.getElementById('menuToggle');
+
+      function openSidebar() {
+        sidebar.classList.add('open');
+        overlay.classList.add('show');
+      }
+      function closeSidebar() {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('show');
+      }
+
+      toggleBtn.addEventListener('click', function() {
+        sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+      });
+      overlay.addEventListener('click', closeSidebar);
+
+      // ---- 用户菜单下拉 ----
+      var userTrigger = document.getElementById('userTrigger');
+      var dropdownMenu = document.getElementById('dropdownMenu');
+
+      userTrigger.addEventListener('click', function(e) {
+        e.stopPropagation();
+        dropdownMenu.classList.toggle('show');
+      });
+      document.addEventListener('click', function() {
+        dropdownMenu.classList.remove('show');
+      });
+
+      // ---- 表单验证与提交 ----
+      var submitBtn = document.getElementById('submitBtn');
+      var resetBtn = document.getElementById('resetBtn');
+
+      // 需要验证的必填字段列表
+      var requiredFields = [
+        { id: 'productName',     label: '产品名称' },
+        { id: 'productCategory', label: '产品分类' },
+        { id: 'originalPrice',   label: '原价' },
+        { id: 'salePrice',       label: '售价' },
+        { id: 'stock',           label: '库存数量' }
+      ];
+
+      // 清除所有字段的 error 状态
+      function clearErrors() {
+        requiredFields.forEach(function(field) {
+          var el = document.getElementById(field.id);
+          if (el) el.classList.remove('error');
+        });
+      }
+
+      // 对单个字段设置 error 状态
+      function setError(fieldId) {
+        var el = document.getElementById(fieldId);
+        if (el) el.classList.add('error');
+      }
+
+      // 获取字段值
+      function getFieldValue(fieldId) {
+        var el = document.getElementById(fieldId);
+        return el ? el.value.trim() : '';
+      }
+
+      // 提交按钮点击
+      submitBtn.addEventListener('click', function() {
+        clearErrors();
+
+        var errors = [];
+        requiredFields.forEach(function(field) {
+          var val = getFieldValue(field.id);
+          if (!val) {
+            errors.push(field.label);
+            setError(field.id);
+          }
+        });
+
+        if (errors.length > 0) {
+          // 滚动到第一个报错字段
+          var firstError = document.getElementById(requiredFields[0].id);
+          if (firstError) firstError.focus();
+          showToast('请填写：' + errors.join('、'), 'error');
+          return;
+        }
+
+        // 额外校验：售价不应高于原价
+        var originalPrice = parseFloat(getFieldValue('originalPrice'));
+        var salePrice = parseFloat(getFieldValue('salePrice'));
+        if (salePrice > originalPrice) {
+          setError('salePrice');
+          showToast('售价不能高于原价', 'error');
+          return;
+        }
+
+        // 模拟提交成功
+        showToast('提交成功！', 'success');
+      });
+
+      // 重置按钮点击
+      resetBtn.addEventListener('click', function() {
+        // 重置所有输入框
+        document.querySelectorAll('.form-input').forEach(function(el) {
+          // 跳过 disabled 字段
+          if (!el.disabled) el.value = '';
+          el.classList.remove('error');
+        });
+        document.querySelectorAll('.form-select').forEach(function(el) {
+          el.selectedIndex = 0;
+          el.classList.remove('error');
+        });
+        document.querySelectorAll('.form-textarea').forEach(function(el) {
+          el.value = '';
+          el.classList.remove('error');
+        });
+        // 清空上传预览
+        document.getElementById('uploadPreview').innerHTML = '';
+        clearErrors();
+        showToast('已重置', 'info');
+      });
+
+      // ---- 上传区域点击模拟 ----
+      var uploadArea = document.getElementById('uploadArea');
+      var previewContainer = document.getElementById('uploadPreview');
+
+      uploadArea.addEventListener('click', function() {
+        // 模拟文件选择（实际项目中使用 <input type="file"> ）
+        var mockFiles = [
+          'product-main.jpg',
+          'product-detail-1.png'
+        ];
+        previewContainer.innerHTML = '';
+
+        mockFiles.forEach(function(fileName, index) {
+          var chip = document.createElement('div');
+          chip.style.cssText =
+            'display:inline-flex;align-items:center;gap:6px;' +
+            'background:#f1f5f9;padding:6px 12px;border-radius:6px;font-size:13px;';
+          chip.innerHTML =
+            '<i class="fa-regular fa-image" style="color:#3b82f6;"></i>' +
+            fileName +
+            '<i class="fa-solid fa-xmark" style="cursor:pointer;color:#94a3b8;margin-left:4px;"' +
+            ' data-index="' + index + '"></i>';
+          previewContainer.appendChild(chip);
+        });
+
+        // 绑定删除按钮
+        previewContainer.querySelectorAll('.fa-xmark').forEach(function(icon) {
+          icon.addEventListener('click', function(e) {
+            e.stopPropagation();
+            this.parentElement.remove();
+          });
+        });
+      });
+
+      // ---- 输入框实时清除错误状态 ----
+      document.querySelectorAll('.form-input, .form-select, .form-textarea').forEach(function(el) {
+        el.addEventListener('input', function() {
+          this.classList.remove('error');
+        });
+        el.addEventListener('change', function() {
+          this.classList.remove('error');
+        });
+      });
+
+    })();
+  </script>
+
+</body>
+</html>

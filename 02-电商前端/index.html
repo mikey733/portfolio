@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>花间集 - 遇见更美的自己</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ========== CSS 变量 ========== */
+        :root {
+            --primary: #d4857d;          /* 玫瑰金主色 */
+            --primary-light: #f8e0e6;    /* 浅粉 */
+            --primary-dark: #b8656b;     /* 深玫瑰 */
+            --accent: #c9a08c;           /* 金棕 */
+            --accent-light: #fff0f5;     /* 极浅粉 */
+            --text: #333333;
+            --text-light: #777777;
+            --text-muted: #999999;
+            --bg: #ffffff;
+            --bg-gray: #fafafa;
+            --border: #f0e0e5;
+            --shadow: 0 2px 12px rgba(180, 100, 100, 0.1);
+            --shadow-hover: 0 6px 24px rgba(180, 100, 100, 0.18);
+            --radius: 8px;
+            --radius-lg: 16px;
+            --transition: all 0.3s ease;
+            --max-width: 1200px;
+            --header-height: 64px;
+        }
+
+        /* ========== 全局重置 ========== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.6;
+            min-width: 320px;
+        }
+
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        img { max-width: 100%; display: block; }
+        button { cursor: pointer; border: none; font-family: inherit; }
+        input { font-family: inherit; }
+
+        .container {
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* ========== 顶部导航栏 ========== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(255,255,255,0.97);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+            height: var(--header-height);
+        }
+
+        .header .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 100%;
+        }
+
+        .header-logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+            letter-spacing: 2px;
+        }
+        .header-logo i { margin-right: 6px; font-size: 22px; }
+
+        .header-nav { display: flex; gap: 32px; }
+
+        .header-nav a {
+            font-size: 15px;
+            color: var(--text);
+            padding: 6px 0;
+            border-bottom: 2px solid transparent;
+            transition: var(--transition);
+        }
+        .header-nav a:hover,
+        .header-nav a.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .header-actions { display: flex; align-items: center; gap: 20px; }
+
+        .header-actions a {
+            font-size: 18px;
+            color: var(--text);
+            position: relative;
+            transition: var(--transition);
+        }
+        .header-actions a:hover { color: var(--primary); }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -10px;
+            font-size: 11px;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hamburger {
+            display: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: var(--text);
+        }
+
+        /* 移动端菜单 */
+        .mobile-menu {
+            display: none;
+            position: fixed;
+            top: var(--header-height);
+            left: 0;
+            right: 0;
+            background: #fff;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            z-index: 999;
+        }
+        .mobile-menu.active { display: block; }
+        .mobile-menu a {
+            display: block;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 15px;
+        }
+        .mobile-menu a:last-child { border: none; }
+
+        /* ========== Hero Banner 轮播 ========== */
+        .hero-banner {
+            position: relative;
+            width: 100%;
+            height: 520px;
+            overflow: hidden;
+            background: var(--accent-light);
+        }
+
+        .hero-slides {
+            display: flex;
+            height: 100%;
+            transition: transform 0.5s ease-in-out;
+        }
+
+        .hero-slide {
+            min-width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: #fff;
+            text-align: center;
+        }
+
+        .hero-slide img { width: 100%; height: 100%; object-fit: cover; }
+
+        .hero-slide-content {
+            position: absolute;
+            z-index: 2;
+            text-align: center;
+            color: #333;
+        }
+        .hero-slide-content h2 {
+            font-size: 42px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            letter-spacing: 4px;
+        }
+        .hero-slide-content p {
+            font-size: 18px;
+            margin-bottom: 24px;
+            color: var(--text-light);
+        }
+        .hero-slide-content .btn {
+            display: inline-block;
+            padding: 12px 36px;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 50px;
+            font-size: 16px;
+            transition: var(--transition);
+        }
+        .hero-slide-content .btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* 轮播按钮 */
+        .hero-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            background: rgba(255,255,255,0.8);
+            color: var(--primary);
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 18px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .hero-btn:hover { background: #fff; box-shadow: var(--shadow); }
+        .hero-btn.prev { left: 30px; }
+        .hero-btn.next { right: 30px; }
+
+        /* 圆点指示器 */
+        .hero-dots {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+        .hero-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.6);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .hero-dot.active { background: var(--primary); width: 28px; border-radius: 6px; }
+
+        /* ========== 区块标题 ========== */
+        .section { padding: 60px 0; }
+        .section-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .section-header h2 {
+            font-size: 32px;
+            color: var(--text);
+            margin-bottom: 8px;
+            letter-spacing: 2px;
+        }
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+        .section-header .divider {
+            width: 50px;
+            height: 3px;
+            background: var(--primary);
+            margin: 12px auto 0;
+            border-radius: 2px;
+        }
+
+        /* ========== 产品分类卡片 ========== */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .category-card {
+            position: relative;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+            aspect-ratio: 3 / 4;
+        }
+        .category-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-hover);
+        }
+        .category-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .category-card:hover img { transform: scale(1.08); }
+        .category-card .overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 30px 20px;
+            background: linear-gradient(transparent, rgba(0,0,0,0.5));
+            color: #fff;
+        }
+        .category-card .overlay h3 { font-size: 20px; letter-spacing: 2px; }
+        .category-card .overlay span { font-size: 13px; opacity: 0.85; }
+
+        /* ========== 热销产品 ========== */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+        }
+
+        .product-card {
+            background: #fff;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+        }
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+        .product-card .img-wrap {
+            position: relative;
+            overflow: hidden;
+            aspect-ratio: 1;
+        }
+        .product-card .img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        .product-card:hover .img-wrap img { transform: scale(1.06); }
+        .product-card .img-wrap .tag {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 12px;
+            padding: 3px 10px;
+            border-radius: 4px;
+        }
+        .product-card .info {
+            padding: 14px 16px 18px;
+        }
+        .product-card .info .name {
+            font-size: 14px;
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            line-height: 1.5;
+        }
+        .product-card .info .price {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .product-card .info .price .original {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-decoration: line-through;
+            font-weight: 400;
+            margin-left: 8px;
+        }
+        .product-card .cart-btn {
+            position: absolute;
+            bottom: 16px;
+            right: 16px;
+            width: 34px;
+            height: 34px;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+        }
+        .product-card .cart-btn:hover {
+            background: var(--primary-dark);
+            transform: scale(1.1);
+        }
+
+        /* ========== 促销 Banner ========== */
+        .promo-banner {
+            background: linear-gradient(135deg, #fce4ec, #fff0f5);
+            padding: 40px 0;
+            text-align: center;
+            border-radius: var(--radius-lg);
+            margin: 20px 0;
+        }
+        .promo-banner h3 {
+            font-size: 28px;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+        .promo-banner p {
+            font-size: 16px;
+            color: var(--text-light);
+            margin-bottom: 16px;
+        }
+        .promo-banner .btn-outline {
+            display: inline-block;
+            padding: 10px 30px;
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            border-radius: 50px;
+            font-size: 15px;
+            transition: var(--transition);
+        }
+        .promo-banner .btn-outline:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* ========== 品牌特色 ========== */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        .feature-card {
+            text-align: center;
+            padding: 36px 24px;
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+        .feature-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+        .feature-card .icon-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 18px;
+            font-size: 28px;
+            color: var(--primary);
+        }
+        .feature-card h4 { font-size: 17px; margin-bottom: 8px; }
+        .feature-card p { font-size: 14px; color: var(--text-light); }
+
+        /* ========== 页脚 ========== */
+        .footer {
+            background: #3a2d2d;
+            color: #ccc;
+            padding: 50px 0 30px;
+            margin-top: 60px;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1.5fr;
+            gap: 40px;
+        }
+        .footer h4 {
+            color: #fff;
+            font-size: 16px;
+            margin-bottom: 16px;
+        }
+        .footer p, .footer a {
+            font-size: 13px;
+            color: #b0a0a0;
+            line-height: 2.2;
+            transition: var(--transition);
+        }
+        .footer a:hover { color: var(--primary); }
+        .footer .brand-desc { max-width: 260px; }
+        .footer .subscribe-form {
+            display: flex;
+            margin-top: 10px;
+        }
+        .footer .subscribe-form input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid #5a4a4a;
+            background: #4a3a3a;
+            color: #fff;
+            border-radius: 4px 0 0 4px;
+            outline: none;
+            font-size: 13px;
+        }
+        .footer .subscribe-form input::placeholder { color: #999; }
+        .footer .subscribe-form button {
+            padding: 10px 18px;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 0 4px 4px 0;
+            font-size: 13px;
+        }
+        .footer .subscribe-form button:hover { background: var(--primary-dark); }
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            margin-top: 30px;
+            border-top: 1px solid #4a3a3a;
+            font-size: 12px;
+            color: #888;
+        }
+
+        /* ========== Toast 提示 ========== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+            background: #333;
+            color: #fff;
+            padding: 12px 28px;
+            border-radius: 30px;
+            font-size: 14px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .toast.show { opacity: 1; }
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+
+        /* ========== 搜索浮层 ========== */
+        .search-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 10001;
+            background: rgba(0,0,0,0.5);
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 120px;
+        }
+        .search-overlay.open { display: flex; }
+        .search-overlay .search-box {
+            background: #fff;
+            border-radius: var(--radius-lg);
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .search-overlay .search-box input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            font-size: 16px;
+            outline: none;
+            transition: var(--transition);
+        }
+        .search-overlay .search-box input:focus { border-color: var(--primary); }
+        .search-overlay .search-box button {
+            padding: 12px 24px;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 50px;
+            font-size: 15px;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .search-overlay .search-box button:hover { background: var(--primary-dark); }
+        .search-overlay .search-close {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            font-size: 28px;
+            color: #fff;
+            cursor: pointer;
+            z-index: 10002;
+            background: none;
+            border: none;
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 992px) {
+            .product-grid { grid-template-columns: repeat(3, 1fr); }
+            .category-grid { grid-template-columns: repeat(2, 1fr); }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .hero-banner { height: 380px; }
+            .hero-slide-content h2 { font-size: 30px; }
+        }
+
+        @media (max-width: 768px) {
+            .header-nav { display: none; }
+            .hamburger { display: block; }
+            .product-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+            .features-grid { grid-template-columns: 1fr; gap: 20px; }
+            .hero-banner { height: 300px; }
+            .hero-slide-content h2 { font-size: 24px; }
+            .hero-slide-content p { font-size: 14px; }
+            .hero-btn { width: 34px; height: 34px; font-size: 14px; }
+            .hero-btn.prev { left: 10px; }
+            .hero-btn.next { right: 10px; }
+            .section { padding: 40px 0; }
+            .section-header h2 { font-size: 24px; }
+            .footer-grid { grid-template-columns: 1fr; }
+        }
+
+        @media (max-width: 480px) {
+            .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .category-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+            .hero-banner { height: 240px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== Toast 提示 ==================== -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ==================== 顶部导航栏 ==================== -->
+    <header class="header">
+        <div class="container">
+            <a href="index.html" class="header-logo">
+                <i class="fa-solid fa-spa"></i>花间集
+            </a>
+            <nav class="header-nav">
+                <a href="index.html" class="active">首页</a>
+                <a href="products.html">全部产品</a>
+                <a href="products.html?cat=skincare">护肤</a>
+                <a href="products.html?cat=makeup">彩妆</a>
+                <a href="products.html?cat=fragrance">香水</a>
+            </nav>
+            <div class="header-actions">
+                <a href="#" id="searchToggle"><i class="fa-solid fa-magnifying-glass"></i></a>
+                <a href="cart.html">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </a>
+                <a href="login.html"><i class="fa-solid fa-user"></i></a>
+                <span class="hamburger" id="hamburger"><i class="fa-solid fa-bars"></i></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 移动端菜单 -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html">首页</a>
+        <a href="products.html">全部产品</a>
+        <a href="products.html?cat=skincare">护肤</a>
+        <a href="products.html?cat=makeup">彩妆</a>
+        <a href="products.html?cat=fragrance">香水</a>
+    </div>
+
+    <!-- 搜索浮层 -->
+    <div class="search-overlay" id="searchOverlay">
+        <button class="search-close" id="searchClose">&times;</button>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="搜索产品..." autofocus>
+            <button id="searchBtn"><i class="fa-solid fa-magnifying-glass"></i> 搜索</button>
+        </div>
+    </div>
+
+    <!-- ==================== Hero Banner 轮播 ==================== -->
+    <section class="hero-banner" id="heroBanner">
+        <div class="hero-slides" id="heroSlides">
+            <!-- 轮播由 JS 动态生成 -->
+        </div>
+        <button class="hero-btn prev" id="heroPrev"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="hero-btn next" id="heroNext"><i class="fa-solid fa-chevron-right"></i></button>
+        <div class="hero-dots" id="heroDots"></div>
+    </section>
+
+    <!-- ==================== 产品分类 ==================== -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>产品分类</h2>
+                <div class="divider"></div>
+                <p>探索属于你的美丽密码</p>
+            </div>
+            <div class="category-grid">
+                <a href="products.html?cat=skincare" class="category-card">
+                    <img src="https://picsum.photos/seed/beauty21/600/800" alt="护肤">
+                    <div class="overlay"><h3>护肤</h3><span>呵护每一寸肌肤</span></div>
+                </a>
+                <a href="products.html?cat=makeup" class="category-card">
+                    <img src="https://picsum.photos/seed/beauty22/600/800" alt="彩妆">
+                    <div class="overlay"><h3>彩妆</h3><span>展现独特魅力</span></div>
+                </a>
+                <a href="products.html?cat=fragrance" class="category-card">
+                    <img src="https://picsum.photos/seed/beauty23/600/800" alt="香水">
+                    <div class="overlay"><h3>香水</h3><span>以香为语</span></div>
+                </a>
+                <a href="products.html?cat=personalcare" class="category-card">
+                    <img src="https://picsum.photos/seed/beauty24/600/800" alt="个护">
+                    <div class="overlay"><h3>个人护理</h3><span>精致生活美学</span></div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 热销产品 ==================== -->
+    <section class="section" style="background: var(--bg-gray);">
+        <div class="container">
+            <div class="section-header">
+                <h2>热销推荐</h2>
+                <div class="divider"></div>
+                <p>万千女性的美丽之选</p>
+            </div>
+            <div class="product-grid" id="hotProducts">
+                <!-- JS 动态渲染 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 促销 Banner ==================== -->
+    <div class="container">
+        <div class="promo-banner">
+            <h3>夏日美肌焕新季</h3>
+            <p>全场满299减50，买二赠一惊喜不断</p>
+            <a href="products.html" class="btn-outline">立即抢购</a>
+        </div>
+    </div>
+
+    <!-- ==================== 品牌特色 ==================== -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header">
+                <h2>为什么选择花间集</h2>
+                <div class="divider"></div>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="icon-circle"><i class="fa-solid fa-certificate"></i></div>
+                    <h4>正品保证</h4>
+                    <p>品牌授权，严格质检，100%正品承诺</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon-circle"><i class="fa-solid fa-truck-fast"></i></div>
+                    <h4>满99包邮</h4>
+                    <p>全场满99元即享顺丰包邮，极速送达</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon-circle"><i class="fa-solid fa-rotate-left"></i></div>
+                    <h4>7天无理由退换</h4>
+                    <p>不满意随时退，美丽无忧，售后保障</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 页脚 ==================== -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <h4>花间集</h4>
+                    <p class="brand-desc">花间集致力于为每一位女性提供高品质、高性价比的化妆品和护肤品，以自然之力绽放你的美丽。</p>
+                </div>
+                <div>
+                    <h4>购物指南</h4>
+                    <a href="#">购物流程</a><br>
+                    <a href="#">会员介绍</a><br>
+                    <a href="#">常见问题</a><br>
+                    <a href="#">联系客服</a>
+                </div>
+                <div>
+                    <h4>售后服务</h4>
+                    <a href="#">退换政策</a><br>
+                    <a href="#">退款说明</a><br>
+                    <a href="#">投诉建议</a><br>
+                    <a href="#">隐私政策</a>
+                </div>
+                <div>
+                    <h4>订阅我们</h4>
+                    <p style="font-size:13px;">第一时间获取最新优惠和上新资讯</p>
+                    <form class="subscribe-form" onsubmit="event.preventDefault(); var email=this.querySelector('input').value.trim(); if(email){ showToast('订阅成功！感谢关注 💌', 'success'); this.querySelector('input').value=''; } else { showToast('请输入邮箱地址', 'error'); }">
+                        <input type="email" placeholder="请输入邮箱地址" required>
+                        <button type="submit">订阅</button>
+                    </form>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                &copy; 2024 花间集 All Rights Reserved. 仅供展示用途。
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== JavaScript ==================== -->
+    <script>
+    (function() {
+        // ====== Banner 轮播数据 ======
+        var slides = [
+            { img: 'https://picsum.photos/seed/banner1/1920/600', title: '夏日美肌焕新季', subtitle: '发现你的专属美肌方案', link: 'products.html' },
+            { img: 'https://picsum.photos/seed/banner2/1920/600', title: '新品首发', subtitle: '限量礼盒，先到先得', link: 'products.html' },
+            { img: 'https://picsum.photos/seed/banner3/1920/600', title: '会员日特惠', subtitle: '满299减50，全年最低', link: 'products.html' }
+        ];
+
+        var currentSlide = 0;
+        var autoTimer = null;
+        var AUTO_INTERVAL = 4000;
+
+        var slidesEl = document.getElementById('heroSlides');
+        var dotsEl = document.getElementById('heroDots');
+
+        // 渲染轮播
+        function renderSlides() {
+            var html = '';
+            var dotsHtml = '';
+            for (var i = 0; i < slides.length; i++) {
+                var s = slides[i];
+                html += '<div class="hero-slide">' +
+                    '<img src="' + s.img + '" alt="' + s.title + '">' +
+                    '<div class="hero-slide-content">' +
+                    '<h2>' + s.title + '</h2>' +
+                    '<p>' + s.subtitle + '</p>' +
+                    '<a href="' + s.link + '" class="btn">立即查看</a>' +
+                    '</div>' +
+                    '</div>';
+                dotsHtml += '<span class="hero-dot' + (i === 0 ? ' active' : '') + '" data-index="' + i + '"></span>';
+            }
+            slidesEl.innerHTML = html;
+            dotsEl.innerHTML = dotsHtml;
+        }
+
+        function goToSlide(index) {
+            if (index < 0) index = slides.length - 1;
+            if (index >= slides.length) index = 0;
+            currentSlide = index;
+            slidesEl.style.transform = 'translateX(-' + (currentSlide * 100) + '%)';
+            var dots = dotsEl.querySelectorAll('.hero-dot');
+            for (var d = 0; d < dots.length; d++) {
+                dots[d].classList.toggle('active', d === currentSlide);
+            }
+        }
+
+        function nextSlide() { goToSlide(currentSlide + 1); }
+        function prevSlide() { goToSlide(currentSlide - 1); }
+
+        function startAuto() {
+            stopAuto();
+            autoTimer = setInterval(nextSlide, AUTO_INTERVAL);
+        }
+
+        function stopAuto() {
+            if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+        }
+
+        document.getElementById('heroPrev').addEventListener('click', function() {
+            prevSlide(); stopAuto(); startAuto();
+        });
+        document.getElementById('heroNext').addEventListener('click', function() {
+            nextSlide(); stopAuto(); startAuto();
+        });
+        dotsEl.addEventListener('click', function(e) {
+            var dot = e.target.closest('.hero-dot');
+            if (!dot) return;
+            var idx = parseInt(dot.getAttribute('data-index'));
+            goToSlide(idx);
+            stopAuto(); startAuto();
+        });
+
+        // 触摸滑动
+        var touchStartX = 0;
+        var heroEl = document.getElementById('heroBanner');
+        heroEl.addEventListener('touchstart', function(e) { touchStartX = e.touches[0].clientX; });
+        heroEl.addEventListener('touchend', function(e) {
+            var diff = touchStartX - e.changedTouches[0].clientX;
+            if (Math.abs(diff) > 50) {
+                diff > 0 ? nextSlide() : prevSlide();
+                stopAuto(); startAuto();
+            }
+        });
+
+        renderSlides();
+        goToSlide(0);
+        startAuto();
+
+        // ====== 热销产品数据 ======
+        var hotProducts = [
+            { id: 1, name: '花间集 玫瑰精华水 150ml', price: 199, original: 259, img: 'https://picsum.photos/seed/beauty1/600/600' },
+            { id: 2, name: '花间集 水润保湿乳液 100ml', price: 168, original: 218, img: 'https://picsum.photos/seed/beauty2/600/600' },
+            { id: 3, name: '花间集 丝绒哑光口红 #01', price: 129, original: 169, img: 'https://picsum.photos/seed/beauty3/600/600' },
+            { id: 4, name: '花间集 温和卸妆油 200ml', price: 139, original: 179, img: 'https://picsum.photos/seed/beauty4/600/600' },
+            { id: 5, name: '花间集 樱花透亮面膜 5片装', price: 89, original: 119, img: 'https://picsum.photos/seed/beauty5/600/600' },
+            { id: 6, name: '花间集 花漾淡香水 50ml', price: 299, original: 399, img: 'https://picsum.photos/seed/beauty6/600/600' }
+        ];
+
+        function renderHotProducts() {
+            var html = '';
+            for (var i = 0; i < hotProducts.length; i++) {
+                var p = hotProducts[i];
+                html += '<div class="product-card">' +
+                    '<a href="detail.html?id=' + p.id + '">' +
+                    '<div class="img-wrap">' +
+                    '<img src="' + p.img + '" alt="' + p.name + '">' +
+                    '<span class="tag">热销</span>' +
+                    '</div>' +
+                    '</a>' +
+                    '<div class="info">' +
+                    '<a href="detail.html?id=' + p.id + '" class="name">' + p.name + '</a>' +
+                    '<div class="price">&yen;' + p.price +
+                    '<span class="original">&yen;' + p.original + '</span></div>' +
+                    '</div>' +
+                    '<button class="cart-btn" onclick="event.preventDefault(); event.stopPropagation(); addToCart(' + p.id + ')" title="加入购物车">' +
+                    '<i class="fa-solid fa-plus"></i>' +
+                    '</button>' +
+                    '</div>';
+            }
+            document.getElementById('hotProducts').innerHTML = html;
+        }
+
+        renderHotProducts();
+
+        // ====== 购物车 ======
+        window.addToCart = function(productId) {
+            var product = null;
+            for (var i = 0; i < hotProducts.length; i++) {
+                if (hotProducts[i].id === productId) { product = hotProducts[i]; break; }
+            }
+            if (!product) return;
+            var cart = JSON.parse(localStorage.getItem('hj_cart') || '[]');
+            var found = false;
+            for (var j = 0; j < cart.length; j++) {
+                if (cart[j].id === productId) { cart[j].qty += 1; found = true; break; }
+            }
+            if (!found) {
+                cart.push({ id: product.id, name: product.name, price: product.price, img: product.img, qty: 1 });
+            }
+            localStorage.setItem('hj_cart', JSON.stringify(cart));
+            updateCartBadge();
+            showToast('已加入购物车 🛒', 'success');
+        };
+
+        function updateCartBadge() {
+            var cart = JSON.parse(localStorage.getItem('hj_cart') || '[]');
+            var total = 0;
+            for (var i = 0; i < cart.length; i++) { total += cart[i].qty; }
+            document.getElementById('cartBadge').textContent = total;
+        }
+
+        updateCartBadge();
+
+        // ====== Toast ======
+        window.showToast = function(msg, type) {
+            type = type || 'info';
+            var toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = 'toast ' + type;
+            toast.classList.add('show');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(function() {
+                toast.classList.remove('show');
+            }, 2500);
+        };
+
+        // ====== 移动端菜单 ======
+        document.getElementById('hamburger').addEventListener('click', function() {
+            document.getElementById('mobileMenu').classList.toggle('active');
+        });
+
+        // ====== 点击页面关闭移动菜单 ======
+        document.addEventListener('click', function(e) {
+            var menu = document.getElementById('mobileMenu');
+            var hamburger = document.getElementById('hamburger');
+            if (!menu.contains(e.target) && e.target !== hamburger && !hamburger.contains(e.target)) {
+                menu.classList.remove('active');
+            }
+        });
+
+        // ====== 搜索浮层 ======
+        var searchToggle = document.getElementById('searchToggle');
+        var searchOverlay = document.getElementById('searchOverlay');
+        var searchClose = document.getElementById('searchClose');
+        var searchInput = document.getElementById('searchInput');
+        var searchBtn = document.getElementById('searchBtn');
+
+        searchToggle.addEventListener('click', function(e) {
+            e.preventDefault();
+            searchOverlay.classList.add('open');
+            setTimeout(function() { searchInput.focus(); }, 100);
+        });
+
+        searchClose.addEventListener('click', function() {
+            searchOverlay.classList.remove('open');
+        });
+
+        searchOverlay.addEventListener('click', function(e) {
+            if (e.target === searchOverlay) {
+                searchOverlay.classList.remove('open');
+            }
+        });
+
+        function doSearch() {
+            var keyword = searchInput.value.trim();
+            if (keyword) {
+                window.location.href = 'products.html?search=' + encodeURIComponent(keyword);
+            }
+            searchOverlay.classList.remove('open');
+        }
+
+        searchBtn.addEventListener('click', doSearch);
+        searchInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') doSearch();
+        });
+
+        // ESC 关闭搜索
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && searchOverlay.classList.contains('open')) {
+                searchOverlay.classList.remove('open');
+            }
+        });
+    })();
+    </script>
+</body>
+</html>

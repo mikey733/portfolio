@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>后台管理系统 - 数据表格</title>
+
+  <!-- Font Awesome 图标库 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* ============================================================
+       CSS 变量 — 统一管理主题色
+       ============================================================ */
+    :root {
+      --sidebar-bg: #1e293b;
+      --sidebar-hover: #334155;
+      --sidebar-active: #3b82f6;
+      --sidebar-width: 240px;
+      --topbar-height: 60px;
+      --primary: #3b82f6;
+      --primary-light: #eff6ff;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --text-main: #1e293b;
+      --text-secondary: #64748b;
+      --border: #e2e8f0;
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+      --radius: 8px;
+      --transition: 0.2s ease;
+    }
+
+    /* ============================================================
+       全局重置
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                   "Microsoft YaHei", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      display: flex;
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+
+    /* ============================================================
+       侧边栏
+       ============================================================ */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      color: #cbd5e1;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      transition: transform var(--transition);
+    }
+    .sidebar-logo {
+      height: var(--topbar-height);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      flex-shrink: 0;
+    }
+    .sidebar-logo i { font-size: 24px; color: var(--primary); }
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 0;
+    }
+    .sidebar-nav li { margin: 2px 8px; }
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      transition: background var(--transition), color var(--transition);
+      white-space: nowrap;
+    }
+    .sidebar-nav a:hover { background: var(--sidebar-hover); color: #e2e8f0; }
+    .sidebar-nav a.active {
+      background: var(--sidebar-active);
+      color: #fff;
+    }
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      font-size: 12px;
+      color: #64748b;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       主内容区
+       ============================================================ */
+    .main-area {
+      flex: 1;
+      margin-left: var(--sidebar-width);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      transition: margin-left var(--transition);
+    }
+
+    /* ============================================================
+       顶部导航条
+       ============================================================ */
+    .topbar {
+      height: var(--topbar-height);
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      font-size: 22px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 4px;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: var(--bg-page);
+      border-radius: 20px;
+      padding: 6px 16px;
+      gap: 8px;
+      width: 280px;
+    }
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      flex: 1;
+      font-size: 14px;
+    }
+    .search-box i { color: var(--text-secondary); font-size: 14px; }
+    .topbar-right { display: flex; align-items: center; gap: 20px; }
+    .notify-btn {
+      position: relative;
+      background: none;
+      border: none;
+      font-size: 18px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .notify-btn .badge {
+      position: absolute;
+      top: -6px;
+      right: -8px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .user-menu { position: relative; cursor: pointer; }
+    .user-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--text-main);
+    }
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 44px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      min-width: 160px;
+      z-index: 200;
+    }
+    .dropdown-menu.show { display: block; }
+    .dropdown-menu a {
+      display: block;
+      padding: 10px 16px;
+      font-size: 13px;
+      transition: background var(--transition);
+    }
+    .dropdown-menu a:hover { background: var(--bg-page); }
+
+    /* ============================================================
+       内容区
+       ============================================================ */
+    .content {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+    .page-title { font-size: 22px; font-weight: 700; margin-bottom: 20px; }
+
+    /* ============================================================
+       工具栏：搜索 + 筛选 + 新增按钮
+       ============================================================ */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    /* 表格页搜索框 */
+    .toolbar .search-input {
+      display: flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 14px;
+      gap: 8px;
+      width: 260px;
+    }
+    .toolbar .search-input input {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 14px;
+      background: transparent;
+    }
+    .toolbar .search-input i { color: var(--text-secondary); font-size: 14px; }
+    /* 筛选下拉 */
+    .filter-select {
+      padding: 8px 32px 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      outline: none;
+    }
+    .filter-select:focus { border-color: var(--primary); }
+    /* 新增按钮 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: background var(--transition), box-shadow var(--transition);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: #2563eb;
+      box-shadow: var(--shadow-md);
+    }
+    .btn-sm {
+      padding: 5px 12px;
+      font-size: 12px;
+      border-radius: 4px;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .btn-outline:hover { background: var(--bg-page); }
+    .btn-danger {
+      background: transparent;
+      border: 1px solid #fecaca;
+      color: var(--danger);
+    }
+    .btn-danger:hover { background: #fef2f2; }
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+    .btn-success:hover { background: #059669; }
+
+    /* ============================================================
+       表格卡片
+       ============================================================ */
+    .table-card {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+    thead th {
+      text-align: left;
+      padding: 12px 16px;
+      background: var(--bg-page);
+      color: var(--text-secondary);
+      font-weight: 600;
+      font-size: 13px;
+      border-bottom: 2px solid var(--border);
+    }
+    tbody td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-main);
+    }
+    /* ---- 表格行悬停高亮 ---- */
+    tbody tr:hover { background: #f8fafc; }
+    /* ---- 表格行隐藏（用于过滤和分页） ---- */
+    tbody tr.hidden { display: none; }
+
+    /* ============================================================
+       状态标签
+       ============================================================ */
+    .status-tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    /* 上架 = 绿色 */
+    .status-tag.online  { background: #ecfdf5; color: #059669; }
+    /* 下架 = 红色 */
+    .status-tag.offline { background: #fef2f2; color: #dc2626; }
+
+    /* ============================================================
+       分页组件
+       ============================================================ */
+    .pagination-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+      border-top: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .pagination-info { font-size: 13px; color: var(--text-secondary); }
+    .pagination {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .pagination button {
+      min-width: 32px;
+      height: 32px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-secondary);
+      transition: all var(--transition);
+    }
+    .pagination button:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .pagination button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .pagination button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ============================================================
+       Toast 通知
+       ============================================================ */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e293b;
+      color: #fff;
+      padding: 12px 28px;
+      border-radius: 8px;
+      z-index: 9999;
+      opacity: 0;
+      transition: all .3s;
+      box-shadow: 0 8px 24px rgba(0,0,0,.2);
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+    .toast.success { background: #10b981; }
+    .toast.error { background: #ef4444; }
+    .toast.info { background: #3b82f6; }
+
+    /* ============================================================
+       模态框
+       ============================================================ */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+    .modal-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+    .modal {
+      background: var(--bg-card);
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      width: 90%;
+      max-width: 560px;
+      max-height: 80vh;
+      overflow-y: auto;
+      transform: translateY(20px) scale(0.97);
+      transition: transform 0.25s ease;
+    }
+    .modal-overlay.show .modal {
+      transform: translateY(0) scale(1);
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-header h3 {
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 4px;
+      transition: background var(--transition);
+    }
+    .modal-close:hover { background: var(--bg-page); }
+    .modal-body { padding: 20px 24px; }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 16px 24px 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* 表单样式（模态框内） */
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 16px;
+    }
+    .form-group:last-child { margin-bottom: 0; }
+    .form-group label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+    .form-group .required {
+      color: var(--danger);
+      margin-left: 2px;
+      font-weight: 700;
+    }
+    .form-input,
+    .form-select {
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--text-main);
+      background: var(--bg-card);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      width: 100%;
+    }
+    .form-input:focus,
+    .form-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.12);
+    }
+    .form-input.error,
+    .form-select.error {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 3px rgba(239,68,68,0.1);
+    }
+    .form-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      cursor: pointer;
+    }
+
+    /* 删除确认模态框 */
+    .confirm-text {
+      font-size: 15px;
+      text-align: center;
+      padding: 10px 0;
+      color: var(--text-main);
+    }
+    .confirm-text strong { color: var(--danger); }
+
+    /* ============================================================
+       遮罩层（移动端）
+       ============================================================ */
+    .sidebar-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 99;
+    }
+    .sidebar-overlay.show { display: block; }
+
+    /* 空状态提示 */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+    .empty-state i {
+      font-size: 40px;
+      display: block;
+      margin-bottom: 12px;
+      opacity: 0.4;
+    }
+
+    /* ============================================================
+       响应式 — 平板 (≤1024px)
+       ============================================================ */
+    @media (max-width: 1024px) {
+      .toolbar { flex-direction: column; align-items: flex-start; }
+    }
+
+    /* ============================================================
+       响应式 — 手机 (≤768px)
+       ============================================================ */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-area { margin-left: 0; }
+      .menu-toggle { display: block; }
+      .search-box { width: 160px; }
+      .toolbar .search-input { width: 100%; }
+      .toolbar-left { width: 100%; flex-direction: column; align-items: stretch; }
+      .content { padding: 16px; }
+      .pagination-wrap { flex-direction: column; align-items: flex-start; }
+      .modal { max-width: 95%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 侧边栏 ==================== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <i class="fa-solid fa-cubes"></i>
+      <span>Admin Pro</span>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="index.html"><i class="fa-solid fa-gauge-high"></i> 仪表盘</a></li>
+      <li><a href="tables.html" class="active"><i class="fa-solid fa-table"></i> 表格</a></li>
+      <li><a href="forms.html"><i class="fa-solid fa-file-lines"></i> 表单</a></li>
+      <li><a href="#"><i class="fa-solid fa-chart-bar"></i> 图表</a></li>
+      <li><a href="#"><i class="fa-solid fa-gear"></i> 设置</a></li>
+    </ul>
+    <div class="sidebar-footer">
+      <i class="fa-regular fa-circle-dot"></i> 系统运行中
+    </div>
+  </aside>
+
+  <!-- 移动端遮罩 -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- ==================== 主内容区 ==================== -->
+  <div class="main-area">
+
+    <!-- ========== 顶部导航条 ========== -->
+    <header class="topbar">
+      <button class="menu-toggle" id="menuToggle">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" placeholder="搜索订单、产品...">
+      </div>
+      <div class="topbar-right">
+        <button class="notify-btn" title="消息通知">
+          <i class="fa-regular fa-bell"></i>
+          <span class="badge">5</span>
+        </button>
+        <div class="user-menu" id="userMenu">
+          <div class="user-trigger" id="userTrigger">
+            <span class="user-avatar">张</span>
+            <span>管理员 <i class="fa-solid fa-chevron-down" style="font-size:10px;"></i></span>
+          </div>
+          <div class="dropdown-menu" id="dropdownMenu">
+            <a href="#"><i class="fa-regular fa-user" style="margin-right:8px;"></i>个人中心</a>
+            <a href="#"><i class="fa-solid fa-gear" style="margin-right:8px;"></i>账号设置</a>
+            <a href="#" style="color:var(--danger);"><i class="fa-solid fa-right-from-bracket" style="margin-right:8px;"></i>退出登录</a>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========== 页面内容 ========== -->
+    <div class="content">
+
+      <h1 class="page-title">产品管理</h1>
+
+      <!-- ===== 工具栏 ===== -->
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <!-- 表格专属搜索框 -->
+          <div class="search-input">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="tableSearch" placeholder="搜索产品名称...">
+          </div>
+          <!-- 分类筛选下拉 -->
+          <select class="filter-select" id="filterCategory">
+            <option value="">全部分类</option>
+            <option value="电子产品">电子产品</option>
+            <option value="服装鞋帽">服装鞋帽</option>
+            <option value="家居用品">家居用品</option>
+            <option value="食品饮料">食品饮料</option>
+          </select>
+          <!-- 状态筛选下拉 -->
+          <select class="filter-select" id="filterStatus">
+            <option value="">全部状态</option>
+            <option value="已上架">已上架</option>
+            <option value="已下架">已下架</option>
+          </select>
+        </div>
+        <!-- 新增按钮 -->
+        <button class="btn btn-primary" id="addProductBtn">
+          <i class="fa-solid fa-plus"></i> 新增产品
+        </button>
+      </div>
+
+      <!-- ===== 数据表格 ===== -->
+      <div class="table-card">
+        <div class="table-wrap">
+          <table id="productTable">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>产品名称</th>
+                <th>分类</th>
+                <th>价格</th>
+                <th>库存</th>
+                <th>状态</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="productTbody">
+              <tr data-id="1001" data-category="电子产品" data-status="已上架" data-name="无线蓝牙耳机 Pro" data-price="299.00" data-stock="1200">
+                <td>1001</td>
+                <td class="product-name">无线蓝牙耳机 Pro</td>
+                <td>电子产品</td>
+                <td>¥299.00</td>
+                <td>1,200</td>
+                <td><span class="status-tag online">已上架</span></td>
+                <td>
+                  <button class="btn btn-outline btn-sm edit-btn"><i class="fa-solid fa-pen-to-square"></i> 编辑</button>
+                  <button class="btn btn-danger btn-sm delete-btn" style="margin-left:4px;"><i class="fa-solid fa-trash"></i> 删除</button>
+                </td>
+              </tr>
+              <tr data-id="1002" data-category="电子产品" data-status="已上架" data-name="智能手表 S8" data-price="1599.00" data-stock="356">
+                <td>1002</td>
+                <td class="product-name">智能手表 S8</td>
+                <td>电子产品</td>
+                <td>¥1,599.00</td>
+                <td>356</td>
+                <td><span class="status-tag online">已上架</span></td>
+                <td>
+                  <button class="btn btn-outline btn-sm edit-btn"><i class="fa-solid fa-pen-to-square"></i> 编辑</button>
+                  <button class="btn btn-danger btn-sm delete-btn" style="margin-left:4px;"><i class="fa-solid fa-trash"></i> 删除</button>
+                </td>
+              </tr>
+              <tr data-id="1003" data-category="服装鞋帽" data-status="已下架" data-name="男士休闲跑鞋" data-price="459.00" data-stock="0">
+                <td>1003</td>
+                <td class="product-name">男士休闲跑鞋</td>
+                <td>服装鞋帽</td>
+                <td>¥459.00</td>
+                <td>0</td>
+                <td><span class="status-tag offline">已下架</span></td>
+                <td>
+                  <button class="btn btn-outline btn-sm edit-btn"><i class="fa-solid fa-pen-to-square"></i> 编辑</button>
+                  <button class="btn btn-danger btn-sm delete-btn" style="margin-left:4px;"><i class="fa-solid fa-trash"></i> 删除</button>
+                </td>
+              </tr>
+              <tr data-id="1004" data-category="家居用品" data-status="已上架" data-name="北欧风格台灯" data-price="189.00" data-stock="520">
+                <td>1004</td>
+                <td class="product-name">北欧风格台灯</td>
+                <td>家居用品</td>
+                <td>¥189.00</td>
+                <td>520</td>
+                <td><span class="status-tag online">已上架</span></td>
+                <td>
+                  <button class="btn btn-outline btn-sm edit-btn"><i class="fa-solid fa-pen-to-square"></i> 编辑</button>
+                  <button class="btn btn-danger btn-sm delete-btn" style="margin-left:4px;"><i class="fa-solid fa-trash"></i> 删除</button>
+                </td>
+              </tr>
+              <tr data-id="1005" data-category="食品饮料" data-status="已上架" data-name="有机绿茶礼盒" data-price="128.00" data-stock="890">
+                <td>1005</td>
+                <td class="product-name">有机绿茶礼盒</td>
+                <td>食品饮料</td>
+                <td>¥128.00</td>
+                <td>890</td>
+                <td><span class="status-tag online">已上架</span></td>
+                <td>
+                  <button class="btn btn-outline btn-sm edit-btn"><i class="fa-solid fa-pen-to-square"></i> 编辑</button>
+                  <button class="btn btn-danger btn-sm delete-btn" style="margin-left:4px;"><i class="fa-solid fa-trash"></i> 删除</button>
+                </td>
+              </tr>
+              <tr data-id="1006" data-category="服装鞋帽" data-status="已下架" data-name="冬季保暖羽绒服" data-price="899.00" data-stock="0">
+                <td>1006</td>
+                <td class="product-name">冬季保暖羽绒服</td>
+                <td>服装鞋帽</td>
+                <td>¥899.00</td>
+                <td>0</td>
+                <td><span class="status-tag offline">已下架</span></td>
+                <td>
+                  <button class="btn btn-outline btn-sm edit-btn"><i class="fa-solid fa-pen-to-square"></i> 编辑</button>
+                  <button class="btn btn-danger btn-sm delete-btn" style="margin-left:4px;"><i class="fa-solid fa-trash"></i> 删除</button>
+                </td>
+              </tr>
+              <tr data-id="1007" data-category="电子产品" data-status="已上架" data-name="USB-C 充电线 2米" data-price="39.90" data-stock="3500">
+                <td>1007</td>
+                <td class="product-name">USB-C 充电线 2米</td>
+                <td>电子产品</td>
+                <td>¥39.90</td>
+                <td>3,500</td>
+                <td><span class="status-tag online">已上架</span></td>
+                <td>
+                  <button class="btn btn-outline btn-sm edit-btn"><i class="fa-solid fa-pen-to-square"></i> 编辑</button>
+                  <button class="btn btn-danger btn-sm delete-btn" style="margin-left:4px;"><i class="fa-solid fa-trash"></i> 删除</button>
+                </td>
+              </tr>
+              <tr data-id="1008" data-category="家居用品" data-status="已上架" data-name="不锈钢保温杯 500ml" data-price="79.00" data-stock="1680">
+                <td>1008</td>
+                <td class="product-name">不锈钢保温杯 500ml</td>
+                <td>家居用品</td>
+                <td>¥79.00</td>
+                <td>1,680</td>
+                <td><span class="status-tag online">已上架</span></td>
+                <td>
+                  <button class="btn btn-outline btn-sm edit-btn"><i class="fa-solid fa-pen-to-square"></i> 编辑</button>
+                  <button class="btn btn-danger btn-sm delete-btn" style="margin-left:4px;"><i class="fa-solid fa-trash"></i> 删除</button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ===== 分页组件 ===== -->
+        <div class="pagination-wrap">
+          <div class="pagination-info" id="paginationInfo">
+            显示第 1-8 条，共 8 条记录
+          </div>
+          <div class="pagination" id="paginationBtns">
+            <!-- 动态渲染 -->
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main-area -->
+
+  <!-- ==================== Toast 容器 ==================== -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ==================== 新增/编辑产品模态框 ==================== -->
+  <div class="modal-overlay" id="productModalOverlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="productModalTitle">新增产品</h3>
+        <button class="modal-close" id="productModalClose"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="modalEditId">
+        <div class="form-group">
+          <label>产品名称 <span class="required">*</span></label>
+          <input type="text" class="form-input" id="modalProductName" placeholder="请输入产品名称">
+        </div>
+        <div class="form-group">
+          <label>产品分类 <span class="required">*</span></label>
+          <select class="form-select" id="modalProductCategory">
+            <option value="">请选择分类</option>
+            <option value="电子产品">电子产品</option>
+            <option value="服装鞋帽">服装鞋帽</option>
+            <option value="家居用品">家居用品</option>
+            <option value="食品饮料">食品饮料</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>售价 (元) <span class="required">*</span></label>
+          <input type="number" class="form-input" id="modalProductPrice" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>库存数量 <span class="required">*</span></label>
+          <input type="number" class="form-input" id="modalProductStock" placeholder="0" min="0" step="1">
+        </div>
+        <div class="form-group">
+          <label>状态</label>
+          <select class="form-select" id="modalProductStatus">
+            <option value="已上架">已上架</option>
+            <option value="已下架">已下架</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="productModalCancel">取消</button>
+        <button class="btn btn-primary" id="productModalSubmit">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 删除确认模态框 ==================== -->
+  <div class="modal-overlay" id="deleteModalOverlay">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <h3>确认删除</h3>
+        <button class="modal-close" id="deleteModalClose"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-text">
+          确定要删除产品 <strong id="deleteProductName">--</strong> 吗？
+        </div>
+        <div class="confirm-text" style="font-size:13px;color:var(--text-secondary);">
+          此操作不可撤销
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="deleteModalCancel">取消</button>
+        <button class="btn btn-danger" id="deleteModalConfirm" style="border:none;background:var(--danger);color:#fff;">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       JavaScript — 菜单交互 + 搜索筛选 + CRUD模态框 + 分页
+       ============================================================ -->
+  <script>
+    (function() {
+
+      // ==================== Toast 通知 ====================
+      function showToast(msg, type) {
+        type = type || '';
+        var toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.className = 'toast ' + type + ' show';
+        clearTimeout(toast._timeout);
+        toast._timeout = setTimeout(function() {
+          toast.classList.remove('show');
+        }, 2200);
+      }
+
+      // ==================== 移动端侧边栏开关 ====================
+      var sidebar = document.getElementById('sidebar');
+      var overlay = document.getElementById('sidebarOverlay');
+      var toggleBtn = document.getElementById('menuToggle');
+
+      function openSidebar() {
+        sidebar.classList.add('open');
+        overlay.classList.add('show');
+      }
+      function closeSidebar() {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('show');
+      }
+
+      toggleBtn.addEventListener('click', function() {
+        sidebar.classList.contains('open') ? closeSidebar() : openSidebar();
+      });
+      overlay.addEventListener('click', closeSidebar);
+
+      // ---- 用户菜单下拉 ----
+      var userTrigger = document.getElementById('userTrigger');
+      var dropdownMenu = document.getElementById('dropdownMenu');
+
+      userTrigger.addEventListener('click', function(e) {
+        e.stopPropagation();
+        dropdownMenu.classList.toggle('show');
+      });
+      document.addEventListener('click', function() {
+        dropdownMenu.classList.remove('show');
+      });
+
+      // ==================== 数据管理 ====================
+      var tbody = document.getElementById('productTbody');
+      var allRows = [];        // 所有行的引用缓存
+      var filteredRows = [];   // 当前过滤后的行
+      var currentPage = 1;
+      var pageSize = 8;
+      var nextId = 1009;
+
+      function refreshAllRows() {
+        allRows = Array.from(tbody.querySelectorAll('tr'));
+      }
+
+      // 获取行的分类文本
+      function getRowCategory(row) {
+        return row.getAttribute('data-category') || '';
+      }
+
+      // 获取行的状态文本
+      function getRowStatus(row) {
+        return row.getAttribute('data-status') || '';
+      }
+
+      // 获取行的产品名称
+      function getRowName(row) {
+        return (row.getAttribute('data-name') || '').toLowerCase();
+      }
+
+      // ==================== 搜索 + 筛选 ====================
+      function applyFilters() {
+        var searchTerm = document.getElementById('tableSearch').value.toLowerCase().trim();
+        var catFilter = document.getElementById('filterCategory').value;
+        var statusFilter = document.getElementById('filterStatus').value;
+
+        refreshAllRows();
+
+        filteredRows = allRows.filter(function(row) {
+          // 搜索过滤（按产品名称）
+          if (searchTerm && getRowName(row).indexOf(searchTerm) === -1) {
+            return false;
+          }
+          // 分类过滤
+          if (catFilter && getRowCategory(row) !== catFilter) {
+            return false;
+          }
+          // 状态过滤
+          if (statusFilter && getRowStatus(row) !== statusFilter) {
+            return false;
+          }
+          return true;
+        });
+
+        currentPage = 1;
+        renderPage();
+      }
+
+      // 搜索框实时过滤
+      document.getElementById('tableSearch').addEventListener('input', function() {
+        applyFilters();
+      });
+
+      // 分类下拉过滤
+      document.getElementById('filterCategory').addEventListener('change', function() {
+        applyFilters();
+      });
+
+      // 状态下拉过滤
+      document.getElementById('filterStatus').addEventListener('change', function() {
+        applyFilters();
+      });
+
+      // ==================== 分页 ====================
+      function renderPage() {
+        var totalFiltered = filteredRows.length;
+        var totalPages = Math.ceil(totalFiltered / pageSize) || 1;
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        // 隐藏所有行
+        allRows.forEach(function(row) { row.classList.add('hidden'); });
+
+        // 显示当前页的行
+        var start = (currentPage - 1) * pageSize;
+        var end = Math.min(start + pageSize, totalFiltered);
+        for (var i = start; i < end; i++) {
+          filteredRows[i].classList.remove('hidden');
+        }
+
+        // 更新分页信息
+        var showingStart = totalFiltered === 0 ? 0 : start + 1;
+        var showingEnd = end;
+        document.getElementById('paginationInfo').textContent =
+          '显示第 ' + showingStart + '-' + showingEnd + ' 条，共 ' + totalFiltered + ' 条记录';
+
+        // 渲染分页按钮
+        renderPaginationButtons(totalPages);
+      }
+
+      function renderPaginationButtons(totalPages) {
+        var container = document.getElementById('paginationBtns');
+        var html = '';
+
+        // 首页
+        html += '<button ' + (currentPage === 1 ? 'disabled' : '') + ' data-page="1"><i class="fa-solid fa-angles-left"></i></button>';
+        // 上一页
+        html += '<button ' + (currentPage === 1 ? 'disabled' : '') + ' data-page="' + (currentPage - 1) + '"><i class="fa-solid fa-chevron-left"></i></button>';
+
+        // 页码
+        var maxButtons = 7;
+        var startPage, endPage;
+        if (totalPages <= maxButtons) {
+          startPage = 1;
+          endPage = totalPages;
+        } else {
+          var half = Math.floor(maxButtons / 2);
+          if (currentPage <= half + 1) {
+            startPage = 1;
+            endPage = maxButtons;
+          } else if (currentPage >= totalPages - half) {
+            startPage = totalPages - maxButtons + 1;
+            endPage = totalPages;
+          } else {
+            startPage = currentPage - half;
+            endPage = currentPage + half;
+          }
+        }
+
+        for (var p = startPage; p <= endPage; p++) {
+          html += '<button class="' + (p === currentPage ? 'active' : '') + '" data-page="' + p + '">' + p + '</button>';
+        }
+
+        // 下一页
+        html += '<button ' + (currentPage === totalPages ? 'disabled' : '') + ' data-page="' + (currentPage + 1) + '"><i class="fa-solid fa-chevron-right"></i></button>';
+        // 末页
+        html += '<button ' + (currentPage === totalPages ? 'disabled' : '') + ' data-page="' + totalPages + '"><i class="fa-solid fa-angles-right"></i></button>';
+
+        container.innerHTML = html;
+
+        // 绑定分页按钮事件
+        container.querySelectorAll('button:not([disabled])').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            var page = parseInt(this.getAttribute('data-page'));
+            if (page >= 1 && page <= totalPages) {
+              currentPage = page;
+              renderPage();
+            }
+          });
+        });
+      }
+
+      // ==================== 新增产品模态框 ====================
+      var productModalOverlay = document.getElementById('productModalOverlay');
+      var productModalTitle = document.getElementById('productModalTitle');
+      var modalEditId = document.getElementById('modalEditId');
+      var modalProductName = document.getElementById('modalProductName');
+      var modalProductCategory = document.getElementById('modalProductCategory');
+      var modalProductPrice = document.getElementById('modalProductPrice');
+      var modalProductStock = document.getElementById('modalProductStock');
+      var modalProductStatus = document.getElementById('modalProductStatus');
+
+      function openProductModal(title, editData) {
+        productModalTitle.textContent = title;
+        if (editData) {
+          // 编辑模式
+          modalEditId.value = editData.id;
+          modalProductName.value = editData.name;
+          modalProductCategory.value = editData.category;
+          modalProductPrice.value = editData.price;
+          modalProductStock.value = editData.stock;
+          modalProductStatus.value = editData.status;
+        } else {
+          // 新增模式
+          modalEditId.value = '';
+          modalProductName.value = '';
+          modalProductCategory.value = '';
+          modalProductPrice.value = '';
+          modalProductStock.value = '';
+          modalProductStatus.value = '已上架';
+        }
+        // 清除错误状态
+        [modalProductName, modalProductCategory, modalProductPrice, modalProductStock].forEach(function(el) {
+          el.classList.remove('error');
+        });
+        productModalOverlay.classList.add('show');
+      }
+
+      function closeProductModal() {
+        productModalOverlay.classList.remove('show');
+      }
+
+      // 新增按钮
+      document.getElementById('addProductBtn').addEventListener('click', function() {
+        openProductModal('新增产品', null);
+      });
+
+      // 关闭按钮
+      document.getElementById('productModalClose').addEventListener('click', closeProductModal);
+      document.getElementById('productModalCancel').addEventListener('click', closeProductModal);
+      productModalOverlay.addEventListener('click', function(e) {
+        if (e.target === productModalOverlay) closeProductModal();
+      });
+
+      // 保存按钮
+      document.getElementById('productModalSubmit').addEventListener('click', function() {
+        // 验证必填项
+        var name = modalProductName.value.trim();
+        var category = modalProductCategory.value;
+        var price = modalProductPrice.value.trim();
+        var stock = modalProductStock.value.trim();
+        var status = modalProductStatus.value;
+
+        var hasError = false;
+        [modalProductName, modalProductCategory, modalProductPrice, modalProductStock].forEach(function(el) {
+          el.classList.remove('error');
+        });
+
+        if (!name) { modalProductName.classList.add('error'); hasError = true; }
+        if (!category) { modalProductCategory.classList.add('error'); hasError = true; }
+        if (!price || parseFloat(price) < 0) { modalProductPrice.classList.add('error'); hasError = true; }
+        if (!stock || parseInt(stock) < 0) { modalProductStock.classList.add('error'); hasError = true; }
+
+        if (hasError) {
+          showToast('请填写所有必填项', 'error');
+          return;
+        }
+
+        var editId = modalEditId.value;
+        var formattedPrice = '¥' + parseFloat(price).toFixed(2);
+        var stockNum = parseInt(stock);
+
+        if (editId) {
+          // 编辑模式：更新现有行
+          var row = tbody.querySelector('tr[data-id="' + editId + '"]');
+          if (row) {
+            row.setAttribute('data-name', name);
+            row.setAttribute('data-category', category);
+            row.setAttribute('data-price', price);
+            row.setAttribute('data-stock', stock);
+            row.setAttribute('data-status', status);
+            row.querySelector('.product-name').textContent = name;
+            row.querySelectorAll('td')[2].textContent = category;
+            row.querySelectorAll('td')[3].textContent = formattedPrice;
+            row.querySelectorAll('td')[4].textContent = stockNum.toLocaleString();
+            var statusTag = row.querySelector('.status-tag');
+            statusTag.textContent = status;
+            statusTag.className = 'status-tag ' + (status === '已上架' ? 'online' : 'offline');
+          }
+          showToast('产品已更新', 'success');
+        } else {
+          // 新增模式：添加新行
+          var newId = String(nextId);
+          nextId++;
+          var statusClass = status === '已上架' ? 'online' : 'offline';
+          var newRow = document.createElement('tr');
+          newRow.setAttribute('data-id', newId);
+          newRow.setAttribute('data-category', category);
+          newRow.setAttribute('data-status', status);
+          newRow.setAttribute('data-name', name);
+          newRow.setAttribute('data-price', price);
+          newRow.setAttribute('data-stock', stock);
+          newRow.innerHTML =
+            '<td>' + newId + '</td>' +
+            '<td class="product-name">' + name + '</td>' +
+            '<td>' + category + '</td>' +
+            '<td>' + formattedPrice + '</td>' +
+            '<td>' + stockNum.toLocaleString() + '</td>' +
+            '<td><span class="status-tag ' + statusClass + '">' + status + '</span></td>' +
+            '<td>' +
+              '<button class="btn btn-outline btn-sm edit-btn"><i class="fa-solid fa-pen-to-square"></i> 编辑</button>' +
+              '<button class="btn btn-danger btn-sm delete-btn" style="margin-left:4px;"><i class="fa-solid fa-trash"></i> 删除</button>' +
+            '</td>';
+          tbody.appendChild(newRow);
+          // 绑定新行的事件
+          bindRowEvents(newRow);
+          showToast('产品已添加', 'success');
+        }
+
+        closeProductModal();
+        applyFilters();
+      });
+
+      // ==================== 删除确认模态框 ====================
+      var deleteModalOverlay = document.getElementById('deleteModalOverlay');
+      var deleteProductNameEl = document.getElementById('deleteProductName');
+      var pendingDeleteRow = null;
+
+      function openDeleteModal(row) {
+        pendingDeleteRow = row;
+        var name = row.getAttribute('data-name') || '';
+        deleteProductNameEl.textContent = name;
+        deleteModalOverlay.classList.add('show');
+      }
+
+      function closeDeleteModal() {
+        deleteModalOverlay.classList.remove('show');
+        pendingDeleteRow = null;
+      }
+
+      document.getElementById('deleteModalClose').addEventListener('click', closeDeleteModal);
+      document.getElementById('deleteModalCancel').addEventListener('click', closeDeleteModal);
+      deleteModalOverlay.addEventListener('click', function(e) {
+        if (e.target === deleteModalOverlay) closeDeleteModal();
+      });
+
+      document.getElementById('deleteModalConfirm').addEventListener('click', function() {
+        if (pendingDeleteRow) {
+          var name = pendingDeleteRow.getAttribute('data-name') || '';
+          pendingDeleteRow.remove();
+          showToast('已删除「' + name + '」', 'success');
+        }
+        closeDeleteModal();
+        applyFilters();
+      });
+
+      // ==================== 行事件绑定 ====================
+      function bindRowEvents(row) {
+        // 编辑按钮
+        row.querySelector('.edit-btn').addEventListener('click', function() {
+          var r = this.closest('tr');
+          var editData = {
+            id: r.getAttribute('data-id'),
+            name: r.getAttribute('data-name'),
+            category: r.getAttribute('data-category'),
+            price: r.getAttribute('data-price'),
+            stock: r.getAttribute('data-stock'),
+            status: r.getAttribute('data-status')
+          };
+          openProductModal('编辑产品', editData);
+        });
+
+        // 删除按钮
+        row.querySelector('.delete-btn').addEventListener('click', function() {
+          var r = this.closest('tr');
+          openDeleteModal(r);
+        });
+      }
+
+      // 初始绑定所有行
+      tbody.querySelectorAll('tr').forEach(function(row) {
+        bindRowEvents(row);
+      });
+
+      // ==================== ESC 关闭所有模态框 ====================
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+          closeProductModal();
+          closeDeleteModal();
+        }
+      });
+
+      // ==================== 初始化 ====================
+      refreshAllRows();
+      filteredRows = allRows.slice();
+      renderPage();
+
+      showToast('数据加载完成', 'info');
+
+    })();
+  </script>
+
+</body>
+</html>

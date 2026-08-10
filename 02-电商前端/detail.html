@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>产品详情 - 花间集</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* ========== CSS 变量 ========== */
+        :root {
+            --primary: #d4857d;
+            --primary-light: #f8e0e6;
+            --primary-dark: #b8656b;
+            --accent: #c9a08c;
+            --accent-light: #fff0f5;
+            --text: #333333;
+            --text-light: #777777;
+            --text-muted: #999999;
+            --bg: #ffffff;
+            --bg-gray: #fafafa;
+            --border: #f0e0e5;
+            --shadow: 0 2px 12px rgba(180, 100, 100, 0.1);
+            --shadow-hover: 0 6px 24px rgba(180, 100, 100, 0.18);
+            --radius: 8px;
+            --radius-lg: 16px;
+            --transition: all 0.3s ease;
+            --max-width: 1200px;
+            --header-height: 64px;
+        }
+
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            line-height: 1.6;
+            min-width: 320px;
+        }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; }
+        img { max-width: 100%; display: block; }
+        button { cursor: pointer; border: none; font-family: inherit; }
+        input, select { font-family: inherit; }
+        .container { max-width: var(--max-width); margin: 0 auto; padding: 0 20px; }
+
+        /* ========== 顶部导航栏 ========== */
+        .header {
+            position: sticky; top: 0; z-index: 1000;
+            background: rgba(255,255,255,0.97);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+            height: var(--header-height);
+        }
+        .header .container { display: flex; align-items: center; justify-content: space-between; height: 100%; }
+        .header-logo { font-size: 24px; font-weight: 700; color: var(--primary); letter-spacing: 2px; }
+        .header-logo i { margin-right: 6px; font-size: 22px; }
+        .header-nav { display: flex; gap: 32px; }
+        .header-nav a { font-size: 15px; color: var(--text); padding: 6px 0; border-bottom: 2px solid transparent; transition: var(--transition); }
+        .header-nav a:hover, .header-nav a.active { color: var(--primary); border-bottom-color: var(--primary); }
+        .header-actions { display: flex; align-items: center; gap: 20px; }
+        .header-actions a { font-size: 18px; color: var(--text); position: relative; transition: var(--transition); }
+        .header-actions a:hover { color: var(--primary); }
+        .cart-badge { position: absolute; top: -8px; right: -10px; font-size: 11px; background: var(--primary); color: #fff; border-radius: 50%; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; }
+        .hamburger { display: none; font-size: 22px; cursor: pointer; color: var(--text); }
+
+        .mobile-menu { display: none; position: fixed; top: var(--header-height); left: 0; right: 0; background: #fff; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); z-index: 999; }
+        .mobile-menu.active { display: block; }
+        .mobile-menu a { display: block; padding: 12px 0; border-bottom: 1px solid var(--border); font-size: 15px; }
+        .mobile-menu a:last-child { border: none; }
+
+        /* ========== 面包屑 ========== */
+        .breadcrumb { background: var(--bg-gray); padding: 14px 0; }
+        .breadcrumb .container { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-light); }
+        .breadcrumb a:hover { color: var(--primary); }
+        .breadcrumb span { color: var(--text); }
+
+        /* ========== 详情主体 ========== */
+        .detail-section { padding: 40px 0; }
+        .detail-layout { display: flex; gap: 50px; }
+
+        /* ========== 左侧图片区 ========== */
+        .gallery { width: 480px; flex-shrink: 0; }
+        .main-image {
+            width: 100%;
+            aspect-ratio: 1;
+            border-radius: var(--radius);
+            overflow: hidden;
+            background: var(--bg-gray);
+            box-shadow: var(--shadow);
+        }
+        .main-image img { width: 100%; height: 100%; object-fit: cover; }
+        .thumbnail-list {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        .thumbnail-item {
+            width: 72px; height: 72px;
+            border-radius: 6px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+        .thumbnail-item:hover,
+        .thumbnail-item.active { border-color: var(--primary); }
+        .thumbnail-item img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* ========== 右侧信息区 ========== */
+        .product-info { flex: 1; min-width: 0; }
+        .product-info .product-name {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        .product-info .product-subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        /* 价格 */
+        .price-block {
+            background: var(--accent-light);
+            padding: 16px 20px;
+            border-radius: var(--radius);
+            margin-bottom: 20px;
+        }
+        .price-block .current-price {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .price-block .current-price .currency { font-size: 18px; }
+        .price-block .original-price {
+            font-size: 15px;
+            color: var(--text-muted);
+            text-decoration: line-through;
+            margin-left: 12px;
+        }
+        .price-block .discount-tag {
+            display: inline-block;
+            background: var(--primary);
+            color: #fff;
+            font-size: 12px;
+            padding: 2px 10px;
+            border-radius: 4px;
+            margin-left: 10px;
+            vertical-align: middle;
+        }
+
+        /* 评分 */
+        .rating-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .stars { color: #f5a623; font-size: 16px; letter-spacing: 2px; }
+        .rating-score { font-weight: 600; }
+        .rating-count { color: var(--text-muted); }
+
+        /* 分割线 */
+        .info-divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+
+        /* 规格选择 */
+        .spec-section { margin-bottom: 20px; }
+        .spec-section h4 { font-size: 14px; margin-bottom: 10px; color: var(--text); }
+        .spec-options { display: flex; gap: 10px; flex-wrap: wrap; }
+        .spec-option {
+            padding: 8px 20px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: var(--transition);
+            background: #fff;
+            color: var(--text);
+        }
+        .spec-option:hover { border-color: var(--primary); color: var(--primary); }
+        .spec-option.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* 数量 */
+        .qty-section { margin-bottom: 24px; }
+        .qty-section h4 { font-size: 14px; margin-bottom: 10px; }
+        .qty-control { display: flex; align-items: center; gap: 0; }
+        .qty-control button {
+            width: 38px; height: 38px;
+            background: #fff;
+            border: 1px solid var(--border);
+            font-size: 16px;
+            color: var(--text);
+            transition: var(--transition);
+        }
+        .qty-control button:first-child { border-radius: 4px 0 0 4px; }
+        .qty-control button:last-child { border-radius: 0 4px 4px 0; }
+        .qty-control button:hover { background: var(--bg-gray); }
+        .qty-control button:disabled { color: var(--text-muted); cursor: not-allowed; }
+        .qty-control input {
+            width: 60px; height: 38px;
+            text-align: center;
+            border: 1px solid var(--border);
+            border-left: none; border-right: none;
+            font-size: 15px;
+            outline: none;
+        }
+        .qty-control input:focus { border-color: var(--primary); }
+
+        /* 操作按钮 */
+        .action-buttons { display: flex; gap: 16px; margin-bottom: 20px; }
+        .btn-cart {
+            flex: 1;
+            padding: 14px 0;
+            background: var(--primary);
+            color: #fff;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: var(--transition);
+        }
+        .btn-cart:hover { background: var(--primary-dark); }
+        .btn-buy {
+            flex: 1;
+            padding: 14px 0;
+            background: #fff;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            transition: var(--transition);
+        }
+        .btn-buy:hover { background: var(--primary); color: #fff; }
+        .btn-wishlist {
+            width: 52px; height: 52px;
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 20px;
+            color: var(--text-muted);
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+        .btn-wishlist:hover { color: var(--primary); border-color: var(--primary); }
+        .btn-wishlist.liked { color: #e74c3c; border-color: #e74c3c; }
+
+        /* 服务承诺 */
+        .service-tags { display: flex; gap: 20px; font-size: 13px; color: var(--text-light); margin-top: 12px; }
+        .service-tags span i { color: var(--primary); margin-right: 4px; }
+
+        /* ========== 详情 Tab ========== */
+        .tab-section { padding: 30px 0 60px; }
+        .tab-nav {
+            display: flex;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 30px;
+        }
+        .tab-nav button {
+            padding: 12px 30px;
+            background: none;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text-light);
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+            margin-bottom: -2px;
+            cursor: pointer;
+        }
+        .tab-nav button:hover { color: var(--primary); }
+        .tab-nav button.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* 详情面板 */
+        .detail-content { font-size: 14px; line-height: 2; color: var(--text); }
+        .detail-content p { margin-bottom: 12px; }
+        .detail-content img { max-width: 100%; margin: 20px auto; border-radius: var(--radius); }
+
+        /* 评价面板 */
+        .review-card {
+            padding: 20px;
+            background: #fff;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+        .review-card .reviewer { font-weight: 600; margin-bottom: 6px; font-size: 14px; }
+        .review-card .review-stars { color: #f5a623; font-size: 13px; margin-bottom: 8px; }
+        .review-card .review-text { font-size: 14px; color: var(--text); line-height: 1.7; }
+        .review-card .review-date { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+        .review-card .review-spec { font-size: 12px; color: var(--text-muted); }
+
+        /* ========== 相关推荐 ========== */
+        .related-section { padding: 0 0 60px; }
+        .section-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+        .section-header h2 {
+            font-size: 26px;
+            color: var(--text);
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+        .section-header .divider {
+            width: 50px; height: 3px;
+            background: var(--primary);
+            margin: 10px auto 0;
+            border-radius: 2px;
+        }
+
+        .product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+        .product-card {
+            background: #fff;
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            position: relative;
+        }
+        .product-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-hover); }
+        .product-card .img-wrap { position: relative; overflow: hidden; aspect-ratio: 1; }
+        .product-card .img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
+        .product-card:hover .img-wrap img { transform: scale(1.06); }
+        .product-card .info { padding: 14px 16px 18px; }
+        .product-card .info .name { font-size: 14px; margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5; }
+        .product-card .info .price { font-size: 20px; font-weight: 700; color: var(--primary); }
+        .product-card .info .price .original { font-size: 13px; color: var(--text-muted); text-decoration: line-through; font-weight: 400; margin-left: 8px; }
+
+        /* ========== Toast ========== */
+        .toast {
+            position: fixed; bottom: 30px; left: 50%;
+            transform: translateX(-50%); z-index: 9999;
+            background: #333; color: #fff;
+            padding: 12px 28px; border-radius: 30px; font-size: 14px;
+            opacity: 0; transition: opacity 0.3s; pointer-events: none;
+            white-space: nowrap;
+        }
+        .toast.show { opacity: 1; }
+        .toast.success { background: #10b981; }
+        .toast.error { background: #ef4444; }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 992px) {
+            .detail-layout { flex-direction: column; gap: 30px; }
+            .gallery { width: 100%; }
+            .product-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (max-width: 768px) {
+            .header-nav { display: none; }
+            .hamburger { display: block; }
+            .product-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+            .action-buttons { flex-wrap: wrap; }
+            .product-info .product-name { font-size: 20px; }
+            .price-block .current-price { font-size: 26px; }
+            .tab-nav button { padding: 10px 18px; font-size: 14px; }
+        }
+
+        @media (max-width: 480px) {
+            .product-grid { grid-template-columns: 1fr; }
+            .thumbnail-item { width: 56px; height: 56px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ==================== 顶部导航栏 ==================== -->
+    <header class="header">
+        <div class="container">
+            <a href="index.html" class="header-logo">
+                <i class="fa-solid fa-spa"></i>花间集
+            </a>
+            <nav class="header-nav">
+                <a href="index.html">首页</a>
+                <a href="products.html">全部产品</a>
+                <a href="products.html?cat=skincare">护肤</a>
+                <a href="products.html?cat=makeup">彩妆</a>
+                <a href="products.html?cat=fragrance">香水</a>
+            </nav>
+            <div class="header-actions">
+                <a href="index.html"><i class="fa-solid fa-magnifying-glass"></i></a>
+                <a href="cart.html">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="cart-badge" id="cartBadge">0</span>
+                </a>
+                <a href="login.html"><i class="fa-solid fa-user"></i></a>
+                <span class="hamburger" id="hamburger"><i class="fa-solid fa-bars"></i></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 移动端菜单 -->
+    <div class="mobile-menu" id="mobileMenu">
+        <a href="index.html">首页</a>
+        <a href="products.html">全部产品</a>
+        <a href="products.html?cat=skincare">护肤</a>
+        <a href="products.html?cat=makeup">彩妆</a>
+        <a href="products.html?cat=fragrance">香水</a>
+    </div>
+
+    <!-- ==================== 面包屑 ==================== -->
+    <div class="breadcrumb">
+        <div class="container">
+            <a href="index.html">首页</a>
+            <i class="fa-solid fa-angle-right"></i>
+            <a href="products.html" id="breadcrumbCat">全部产品</a>
+            <i class="fa-solid fa-angle-right"></i>
+            <span id="breadcrumbName">产品详情</span>
+        </div>
+    </div>
+
+    <!-- ==================== 产品详情主体 ==================== -->
+    <section class="detail-section">
+        <div class="container">
+            <div class="detail-layout">
+                <!-- 左侧图片区 -->
+                <div class="gallery">
+                    <div class="main-image">
+                        <img id="mainImage" src="" alt="产品主图">
+                    </div>
+                    <div class="thumbnail-list" id="thumbnailList">
+                        <!-- JS 渲染 -->
+                    </div>
+                </div>
+
+                <!-- 右侧信息区 -->
+                <div class="product-info">
+                    <h1 class="product-name" id="productName">产品名称</h1>
+                    <p class="product-subtitle" id="productSubtitle"></p>
+
+                    <!-- 价格 -->
+                    <div class="price-block">
+                        <span class="current-price"><span class="currency">&yen;</span><span id="currentPrice">0</span></span>
+                        <span class="original-price" id="originalPrice">&yen;0</span>
+                        <span class="discount-tag" id="discountTag">8.5折</span>
+                    </div>
+
+                    <!-- 评分 -->
+                    <div class="rating-row">
+                        <span class="stars" id="starsDisplay">★★★★★</span>
+                        <span class="rating-score" id="ratingScore">4.8分</span>
+                        <span class="rating-count" id="ratingCount">(1268条评价)</span>
+                    </div>
+
+                    <hr class="info-divider">
+
+                    <!-- 规格选择 -->
+                    <div class="spec-section">
+                        <h4>规格</h4>
+                        <div class="spec-options" id="specOptions">
+                            <!-- JS 渲染 -->
+                        </div>
+                    </div>
+
+                    <!-- 数量 -->
+                    <div class="qty-section">
+                        <h4>数量</h4>
+                        <div class="qty-control">
+                            <button id="qtyMinus"><i class="fa-solid fa-minus"></i></button>
+                            <input type="number" id="qtyInput" value="1" min="1" max="99">
+                            <button id="qtyPlus"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="action-buttons">
+                        <button class="btn-cart" id="btnAddCart">
+                            <i class="fa-solid fa-cart-shopping"></i> 加入购物车
+                        </button>
+                        <button class="btn-buy" id="btnBuyNow">
+                            立即购买
+                        </button>
+                        <button class="btn-wishlist" id="btnWishlist" title="收藏">
+                            <i class="fa-regular fa-heart"></i>
+                        </button>
+                    </div>
+
+                    <!-- 服务承诺 -->
+                    <div class="service-tags">
+                        <span><i class="fa-solid fa-circle-check"></i>正品保证</span>
+                        <span><i class="fa-solid fa-truck-fast"></i>满99包邮</span>
+                        <span><i class="fa-solid fa-rotate-left"></i>7天退换</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== Tab 区域 ==================== -->
+    <div class="tab-section">
+        <div class="container">
+            <div class="tab-nav">
+                <button class="active" data-tab="detail">商品详情</button>
+                <button data-tab="review">用户评价</button>
+            </div>
+            <div class="tab-panel active" id="panelDetail">
+                <div class="detail-content" id="detailContent">
+                    <!-- JS 渲染 -->
+                </div>
+            </div>
+            <div class="tab-panel" id="panelReview">
+                <div id="reviewList">
+                    <!-- JS 渲染 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 相关推荐 ==================== -->
+    <section class="related-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>相关推荐</h2>
+                <div class="divider"></div>
+            </div>
+            <div class="product-grid" id="relatedProducts">
+                <!-- JS 渲染 -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== JavaScript ==================== -->
+    <script>
+    (function() {
+        // ====== 产品数据库 ======
+        var productDB = {
+            1: {
+                id: 1, cat: 'skincare', name: '花间集 玫瑰精华水 150ml',
+                subtitle: '大马士革玫瑰精华，深层补水保湿，焕现水润光泽',
+                price: 199, original: 259, rating: 4.8, reviewCount: 1268,
+                specs: ['150ml标准装', '300ml大容量', '50ml旅行装'],
+                specPrices: { '150ml标准装': 199, '300ml大容量': 329, '50ml旅行装': 89 },
+                img: 'https://picsum.photos/seed/rosewater/600/600',
+                thumbs: [
+                    'https://picsum.photos/seed/rosewater-1/600/600',
+                    'https://picsum.photos/seed/rosewater-2/600/600',
+                    'https://picsum.photos/seed/rosewater-3/600/600',
+                    'https://picsum.photos/seed/rosewater-4/600/600'
+                ],
+                detail: '<p>花间集玫瑰精华水，甄选保加利亚大马士革玫瑰花瓣，采用低温冷萃技术，保留玫瑰鲜活精华。</p><p>富含玫瑰精油、透明质酸和多种植物精华，能深层补水锁水，改善干燥粗糙，令肌肤水嫩柔滑。</p><p><strong>核心功效：</strong></p><ul><li>深层补水，持久保湿</li><li>舒缓镇静，修护肌肤屏障</li><li>提亮肤色，改善暗沉</li></ul><p><strong>适用肤质：</strong>所有肤质，尤其适合干性和混合性肌肤。</p><p><strong>使用方法：</strong>洁面后，取适量于掌心，轻拍于面部至吸收。</p>',
+                reviews: [
+                    { reviewer: '小美', stars: 5, text: '用了两周皮肤明显变得水润了，玫瑰香味很自然，不刺鼻，很喜欢！', date: '2024-07-15', spec: '150ml标准装' },
+                    { reviewer: '花*雨', stars: 5, text: '已经是第三次回购了，每次用完之后皮肤都特别嫩滑，推荐给闺蜜了。', date: '2024-07-10', spec: '300ml大容量' },
+                    { reviewer: '爱美的喵', stars: 4, text: '保湿效果不错，但瓶口设计可以改进一下，有时候会倒多。', date: '2024-07-05', spec: '150ml标准装' }
+                ]
+            },
+            2: {
+                id: 2, cat: 'skincare', name: '花间集 水润保湿乳液 100ml',
+                subtitle: '轻盈水润质地，全天候锁水保湿',
+                price: 168, original: 218, rating: 4.7, reviewCount: 965,
+                specs: ['100ml标准装', '200ml大容量'],
+                specPrices: { '100ml标准装': 168, '200ml大容量': 289 },
+                img: 'https://picsum.photos/seed/lotion/600/600',
+                thumbs: [
+                    'https://picsum.photos/seed/lotion-1/600/600',
+                    'https://picsum.photos/seed/lotion-2/600/600',
+                    'https://picsum.photos/seed/lotion-3/600/600',
+                    'https://picsum.photos/seed/lotion-4/600/600'
+                ],
+                detail: '<p>花间集水润保湿乳液，采用微分子渗透技术，质地轻盈如丝，一抹化水，迅速吸收不粘腻。</p><p>含双重玻尿酸和神经酰胺，形成锁水保护膜，全天候维持肌肤水润状态。</p>',
+                reviews: [
+                    { reviewer: '清晨阳光', stars: 5, text: '夏天用起来很清爽，不油腻，保湿效果超出预期！', date: '2024-07-12', spec: '100ml标准装' },
+                    { reviewer: 'Lucy', stars: 4, text: '味道淡淡的很好闻，吸收很快，后续上妆也很服帖。', date: '2024-07-08', spec: '100ml标准装' }
+                ]
+            },
+            3: {
+                id: 3, cat: 'makeup', name: '花间集 丝绒哑光口红 #01 正红',
+                subtitle: '丝绒般柔滑触感，高级哑光妆效，持久不脱色',
+                price: 129, original: 169, rating: 4.9, reviewCount: 2356,
+                specs: ['#01 正红', '#02 豆沙', '#03 橘调', '#04 梅子'],
+                specPrices: { '#01 正红': 129, '#02 豆沙': 129, '#03 橘调': 129, '#04 梅子': 129 },
+                img: 'https://picsum.photos/seed/lipstick/600/600',
+                thumbs: [
+                    'https://picsum.photos/seed/lipstick-1/600/600',
+                    'https://picsum.photos/seed/lipstick-2/600/600',
+                    'https://picsum.photos/seed/lipstick-3/600/600',
+                    'https://picsum.photos/seed/lipstick-4/600/600'
+                ],
+                detail: '<p>花间集丝绒哑光口红，采用创新丝绒配方，一抹顺滑显色，呈现高级哑光妆效。</p><p>含维生素E和乳木果油，滋润双唇不拔干，持久显色不沾杯。</p>',
+                reviews: [
+                    { reviewer: '口红控', stars: 5, text: '这个正红色太美了！显白利器，质地丝滑不干，会回购所有色号！', date: '2024-07-18', spec: '#01 正红' },
+                    { reviewer: 'Mia', stars: 5, text: '豆沙色日常很百搭，持久度也不错，午饭之后还留色六七成。', date: '2024-07-14', spec: '#02 豆沙' },
+                    { reviewer: '小仙女本仙', stars: 5, text: '包装也很有质感，完全不输大牌，朋友都问我什么牌子的。', date: '2024-07-09', spec: '#03 橘调' }
+                ]
+            },
+            4: {
+                id: 4, cat: 'skincare', name: '花间集 温和卸妆油 200ml',
+                subtitle: '以油溶妆，温和洁净，清爽不紧绷',
+                price: 139, original: 179, rating: 4.6, reviewCount: 832,
+                specs: ['200ml标准装', '400ml大容量'],
+                specPrices: { '200ml标准装': 139, '400ml大容量': 239 },
+                img: 'https://picsum.photos/seed/cleansingoil/600/600',
+                thumbs: [
+                    'https://picsum.photos/seed/cleansingoil-1/600/600',
+                    'https://picsum.photos/seed/cleansingoil-2/600/600',
+                    'https://picsum.photos/seed/cleansingoil-3/600/600'
+                ],
+                detail: '<p>花间集温和卸妆油，采用植物来源的温和油配方，遇水即乳化，轻松卸除防水彩妆和防晒。</p><p>添加橄榄油和荷荷巴油，卸妆同时滋养肌肤，洗后不紧绷不拔干。</p>',
+                reviews: [
+                    { reviewer: '素颜也美丽', stars: 5, text: '卸得很干净，眼线睫毛膏都能卸掉，而且不糊眼睛。', date: '2024-07-16', spec: '200ml标准装' }
+                ]
+            }
+        };
+
+        // 默认产品ID（从URL参数获取）
+        function getUrlParam(name) {
+            var m = location.search.match(new RegExp('[?&]' + name + '=([^&]*)'));
+            return m ? decodeURIComponent(m[1]) : '';
+        }
+        var productId = parseInt(getUrlParam('id')) || 1;
+
+        // ====== 所有产品列表（用于相关推荐） ======
+        var allProducts = [
+            { id: 1,  cat: 'skincare', name: '花间集 玫瑰精华水 150ml',     price: 199, original: 259, img: 'https://picsum.photos/seed/rosewater/600/600' },
+            { id: 2,  cat: 'skincare', name: '花间集 水润保湿乳液 100ml',     price: 168, original: 218, img: 'https://picsum.photos/seed/lotion/600/600' },
+            { id: 3,  cat: 'makeup',   name: '花间集 丝绒哑光口红 #01 正红',  price: 129, original: 169, img: 'https://picsum.photos/seed/lipstick/600/600' },
+            { id: 4,  cat: 'skincare', name: '花间集 温和卸妆油 200ml',       price: 139, original: 179, img: 'https://picsum.photos/seed/cleansingoil/600/600' },
+            { id: 5,  cat: 'skincare', name: '花间集 樱花透亮面膜 5片装',     price: 89,  original: 119, img: 'https://picsum.photos/seed/sakuramask/600/600' },
+            { id: 6,  cat: 'fragrance',name: '花间集 花漾淡香水 50ml',        price: 299, original: 399, img: 'https://picsum.photos/seed/perfume/600/600' },
+            { id: 7,  cat: 'makeup',   name: '花间集 水光气垫BB霜 SPF50',    price: 189, original: 239, img: 'https://picsum.photos/seed/cushion/600/600' },
+            { id: 8,  cat: 'makeup',   name: '花间集 四色眼影盘 大地色',      price: 159, original: 199, img: 'https://picsum.photos/seed/eyeshadow/600/600' }
+        ];
+
+        // ====== 当前产品 ======
+        var product = productDB[productId];
+        if (!product) {
+            productId = 1;
+            product = productDB[1];
+        }
+        var currentSpec = product.specs[0];
+        var currentQty = 1;
+
+        // ====== 渲染产品信息 ======
+        function renderProduct() {
+            // 图片
+            document.getElementById('mainImage').src = product.img;
+            document.getElementById('mainImage').alt = product.name;
+            var thumbHtml = '';
+            for (var i = 0; i < product.thumbs.length; i++) {
+                thumbHtml += '<div class="thumbnail-item' + (i === 0 ? ' active' : '') + '" data-img="' + product.thumbs[i] + '">' +
+                    '<img src="' + product.thumbs[i] + '" alt="缩略图' + (i + 1) + '">' +
+                    '</div>';
+            }
+            document.getElementById('thumbnailList').innerHTML = thumbHtml;
+
+            // 信息
+            document.getElementById('productName').textContent = product.name;
+            document.getElementById('productSubtitle').textContent = product.subtitle;
+            document.getElementById('currentPrice').textContent = product.price;
+            document.getElementById('originalPrice').textContent = '¥' + product.original;
+            var discount = Math.round((product.price / product.original) * 100) / 10;
+            document.getElementById('discountTag').textContent = discount + '折';
+
+            // 评分
+            var starsHtml = '';
+            var fullStars = Math.floor(product.rating);
+            var halfStar = product.rating - fullStars >= 0.5;
+            for (var j = 0; j < 5; j++) {
+                if (j < fullStars) starsHtml += '★';
+                else if (j === fullStars && halfStar) starsHtml += '★';
+                else starsHtml += '☆';
+            }
+            document.getElementById('starsDisplay').innerHTML = starsHtml;
+            document.getElementById('ratingScore').textContent = product.rating + '分';
+            document.getElementById('ratingCount').textContent = '(' + product.reviewCount + '条评价)';
+
+            // 规格
+            var specHtml = '';
+            for (var k = 0; k < product.specs.length; k++) {
+                var s = product.specs[k];
+                specHtml += '<span class="spec-option' + (k === 0 ? ' selected' : '') + '" data-spec="' + s + '">' + s + '</span>';
+            }
+            document.getElementById('specOptions').innerHTML = specHtml;
+
+            // 面包屑
+            var catMap = { skincare: '护肤', makeup: '彩妆', fragrance: '香水', personalcare: '个人护理' };
+            var catName = catMap[product.cat] || '全部产品';
+            document.getElementById('breadcrumbCat').textContent = catName;
+            document.getElementById('breadcrumbCat').href = 'products.html?cat=' + product.cat;
+            document.getElementById('breadcrumbName').textContent = product.name;
+
+            // 详情
+            document.getElementById('detailContent').innerHTML = product.detail;
+
+            // 评价
+            var reviewHtml = '';
+            for (var r = 0; r < product.reviews.length; r++) {
+                var rev = product.reviews[r];
+                var revStars = '';
+                for (var rs = 0; rs < 5; rs++) revStars += rs < rev.stars ? '★' : '☆';
+                reviewHtml += '<div class="review-card">' +
+                    '<div class="reviewer">' + rev.reviewer + '</div>' +
+                    '<div class="review-stars">' + revStars + '</div>' +
+                    '<div class="review-spec">规格: ' + rev.spec + '</div>' +
+                    '<div class="review-text">' + rev.text + '</div>' +
+                    '<div class="review-date">' + rev.date + '</div>' +
+                    '</div>';
+            }
+            document.getElementById('reviewList').innerHTML = reviewHtml || '<p style="color:var(--text-muted);text-align:center;padding:40px;">暂无评价</p>';
+        }
+
+        function renderRelated() {
+            var related = [];
+            for (var i = 0; i < allProducts.length; i++) {
+                if (allProducts[i].id !== productId) related.push(allProducts[i]);
+            }
+            related = related.slice(0, 4);
+
+            var html = '';
+            for (var j = 0; j < related.length; j++) {
+                var p = related[j];
+                html += '<div class="product-card">' +
+                    '<a href="detail.html?id=' + p.id + '">' +
+                    '<div class="img-wrap"><img src="' + p.img + '" alt="' + p.name + '"></div>' +
+                    '</a>' +
+                    '<div class="info">' +
+                    '<a href="detail.html?id=' + p.id + '" class="name">' + p.name + '</a>' +
+                    '<div class="price">&yen;' + p.price + '<span class="original">&yen;' + p.original + '</span></div>' +
+                    '</div>' +
+                    '</div>';
+            }
+            document.getElementById('relatedProducts').innerHTML = html;
+        }
+
+        // ====== 事件绑定 ======
+
+        // 缩略图点击
+        document.getElementById('thumbnailList').addEventListener('click', function(e) {
+            var item = e.target.closest('.thumbnail-item');
+            if (!item) return;
+            var imgSrc = item.getAttribute('data-img');
+            document.getElementById('mainImage').src = imgSrc;
+            var items = this.querySelectorAll('.thumbnail-item');
+            for (var i = 0; i < items.length; i++) items[i].classList.remove('active');
+            item.classList.add('active');
+        });
+
+        // 规格选择
+        document.getElementById('specOptions').addEventListener('click', function(e) {
+            var opt = e.target.closest('.spec-option');
+            if (!opt) return;
+            var spec = opt.getAttribute('data-spec');
+            currentSpec = spec;
+            var items = this.querySelectorAll('.spec-option');
+            for (var i = 0; i < items.length; i++) items[i].classList.remove('selected');
+            opt.classList.add('selected');
+            var newPrice = product.specPrices[spec] || product.price;
+            document.getElementById('currentPrice').textContent = newPrice;
+        });
+
+        // 数量加减
+        document.getElementById('qtyMinus').addEventListener('click', function() {
+            if (currentQty > 1) {
+                currentQty--;
+                document.getElementById('qtyInput').value = currentQty;
+            }
+        });
+        document.getElementById('qtyPlus').addEventListener('click', function() {
+            if (currentQty < 99) {
+                currentQty++;
+                document.getElementById('qtyInput').value = currentQty;
+            }
+        });
+        document.getElementById('qtyInput').addEventListener('change', function() {
+            var v = parseInt(this.value) || 1;
+            if (v < 1) v = 1;
+            if (v > 99) v = 99;
+            currentQty = v;
+            this.value = v;
+        });
+
+        // Tab 切换
+        document.querySelector('.tab-nav').addEventListener('click', function(e) {
+            var btn = e.target.closest('button');
+            if (!btn) return;
+            var tabName = btn.getAttribute('data-tab');
+            // 更新按钮状态
+            var buttons = this.querySelectorAll('button');
+            for (var i = 0; i < buttons.length; i++) buttons[i].classList.remove('active');
+            btn.classList.add('active');
+            // 切换面板
+            document.querySelectorAll('.tab-panel').forEach(function(panel) {
+                panel.classList.remove('active');
+            });
+            document.getElementById('panel' + tabName.charAt(0).toUpperCase() + tabName.slice(1)).classList.add('active');
+        });
+
+        // 加入购物车
+        document.getElementById('btnAddCart').addEventListener('click', function() {
+            addToCart(currentQty);
+            showToast('已加入购物车 🛒', 'success');
+        });
+
+        // 立即购买
+        document.getElementById('btnBuyNow').addEventListener('click', function() {
+            addToCart(currentQty);
+            window.location.href = 'cart.html';
+        });
+
+        // 收藏
+        document.getElementById('btnWishlist').addEventListener('click', function() {
+            this.classList.toggle('liked');
+            var icon = this.querySelector('i');
+            if (this.classList.contains('liked')) {
+                icon.className = 'fa-solid fa-heart';
+                showToast('已收藏 ❤️', 'success');
+            } else {
+                icon.className = 'fa-regular fa-heart';
+                showToast('已取消收藏');
+            }
+        });
+
+        function addToCart(qty) {
+            var specPrice = product.specPrices[currentSpec] || product.price;
+            var cart = JSON.parse(localStorage.getItem('hj_cart') || '[]');
+            var cartId = product.id + '_' + currentSpec;
+            var found = false;
+            for (var i = 0; i < cart.length; i++) {
+                if (cart[i].cartId === cartId) {
+                    cart[i].qty += qty;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                cart.push({
+                    cartId: cartId,
+                    id: product.id,
+                    name: product.name + ' (' + currentSpec + ')',
+                    price: specPrice,
+                    img: product.img,
+                    spec: currentSpec,
+                    qty: qty
+                });
+            }
+            localStorage.setItem('hj_cart', JSON.stringify(cart));
+            updateCartBadge();
+        }
+
+        function updateCartBadge() {
+            var cart = JSON.parse(localStorage.getItem('hj_cart') || '[]');
+            var total = 0;
+            for (var i = 0; i < cart.length; i++) { total += cart[i].qty; }
+            document.getElementById('cartBadge').textContent = total;
+        }
+
+        function showToast(msg, type) {
+            type = type || 'info';
+            var toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = 'toast ' + type;
+            toast.classList.add('show');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(function() {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        // ====== 移动端菜单 ======
+        document.getElementById('hamburger').addEventListener('click', function() {
+            document.getElementById('mobileMenu').classList.toggle('active');
+        });
+        document.addEventListener('click', function(e) {
+            var menu = document.getElementById('mobileMenu');
+            var hamburger = document.getElementById('hamburger');
+            if (!menu.contains(e.target) && e.target !== hamburger && !hamburger.contains(e.target)) {
+                menu.classList.remove('active');
+            }
+        });
+
+        // ====== 初始化 ======
+        renderProduct();
+        renderRelated();
+        updateCartBadge();
+    })();
+    </script>
+</body>
+</html>
